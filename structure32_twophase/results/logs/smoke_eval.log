@@ -1,0 +1,43 @@
+Native teacher twophase_test: 8/8
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+Loading model from: /var/lib/vllm/env/lib/python3.12/site-packages/lpips/weights/v0.1/alex.pth
+score test twophase none
+score test twophase crop0.98
+score test twophase crop0.95
+score test twophase crop0.9
+score test twophase crop0.75
+score test twophase rot1
+score test twophase rot3
+score test twophase rot5
+score test twophase rot15
+score test twophase rot45
+score test twophase flip
+score test twophase drop0.96
+score test twophase drop0.9
+score test twophase gauss0.025
+score test twophase gauss0.05
+score test twophase blur15
+score test twophase bright0.7
+score test twophase resize384
+== test {'old': {'lpips': 0.4297373313456774, 'psnr': 14.442793011665344}, 'twophase': {'lpips': 0.48530400171875954, 'psnr': 14.165474653244019, 'lpips_diff_upper': 0.08513399586081505, 'psnr_diff_lower': -0.48161542415618896}}
+none        old d=0.844 min=0.265 J=2.749 TPR=100.0 | twophase d=0.828 min=0.123 J=2.596 TPR=100.0
+crop0.98    old d=0.662 min=0.163 J=2.240 TPR=100.0 | twophase d=0.679 min=0.148 J=2.420 TPR=100.0
+crop0.95    old d=0.542 min=-0.148 J=2.678 TPR=100.0 | twophase d=0.549 min=-0.187 J=2.959 TPR=100.0
+crop0.9     old d=0.609 min=-0.139 J=1.397 TPR=87.5 | twophase d=0.647 min=-0.193 J=1.439 TPR=87.5
+crop0.75    old d=0.493 min=-0.223 J=1.577 TPR=87.5 | twophase d=0.542 min=-0.189 J=1.802 TPR=100.0
+rot1        old d=0.755 min=0.212 J=3.830 TPR=100.0 | twophase d=0.727 min=-0.031 J=4.560 TPR=100.0
+rot3        old d=0.568 min=-0.052 J=2.517 TPR=100.0 | twophase d=0.577 min=-0.180 J=3.034 TPR=100.0
+rot5        old d=0.558 min=-0.170 J=2.645 TPR=100.0 | twophase d=0.561 min=-0.179 J=3.004 TPR=100.0
+rot15       old d=0.486 min=-0.008 J=2.323 TPR=100.0 | twophase d=0.499 min=-0.064 J=2.788 TPR=100.0
+rot45       old d=0.344 min=-0.204 J=1.642 TPR=100.0 | twophase d=0.378 min=-0.327 J=1.772 TPR=100.0
+flip        old d=0.653 min=-0.224 J=1.851 TPR=100.0 | twophase d=0.689 min=-0.158 J=2.147 TPR=100.0
+drop0.96    old d=0.398 min=-0.005 J=2.583 TPR=100.0 | twophase d=0.424 min=-0.132 J=2.868 TPR=100.0
+drop0.9     old d=0.340 min=-0.167 J=2.007 TPR=100.0 | twophase d=0.354 min=-0.110 J=2.321 TPR=100.0
+gauss0.025  old d=0.537 min=-0.070 J=2.488 TPR=100.0 | twophase d=0.523 min=-0.212 J=2.506 TPR=100.0
+gauss0.05   old d=0.425 min=-0.176 J=2.124 TPR=100.0 | twophase d=0.394 min=-0.230 J=1.804 TPR=100.0
+blur15      old d=0.703 min=0.122 J=3.057 TPR=100.0 | twophase d=0.692 min=-0.257 J=3.102 TPR=100.0
+bright0.7   old d=0.788 min=0.072 J=2.619 TPR=100.0 | twophase d=0.759 min=-0.167 J=2.409 TPR=100.0
+resize384   old d=0.789 min=0.333 J=2.244 TPR=100.0 | twophase d=0.764 min=0.085 J=2.168 TPR=100.0
+{'twophase': {'passed': False, 'failed': ['detection:none', 'detection:gauss0.025', 'detection:gauss0.05', 'detection:bright0.7', 'detection:resize384', 'lpips', 'psnr', 'weakest_bit']}}
+VERDICT does NOT pass; keep refine600
+EVALUATION DONE

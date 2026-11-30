@@ -1,0 +1,12 @@
+{
+  "method": "structure32_twophase",
+  "stage": "refine",
+  "steps": 600,
+  "lr": 1e-05,
+  "native": true,
+  "target": 0.6393616342634876,
+  "init": "1ef557fc3cfbb9dcc68c1282d21c5dca3547d3a58cf9d57728135b80f4d900ca",
+  "reference": "90091fe62aeae44754adfbb787344b9ee37ac86a083a4c486347520059adeae4",
+  "carrier": "ea4aefe89337d022320c28b3d3cd7578a3f1d3d2ae27491681cb636a63d9a037",
+  "code": "9add735e24e9b30af34fa60bf9a4700fecfba5b7cbd7fdc1df9b6ded2fd9e03b"
+}
