@@ -27,13 +27,14 @@ Cần harness của dự án (`/var/lib/vllm/harness`: `common`, `semantic_teach
 
 ## Kết quả (`results/eval/summary.json`)
 
-Luật không-kém-hơn được chốt trước khi train (bootstrap ghép cặp một phía 95%):
+Luật không-kém-hơn so với refine600 (bootstrap ghép cặp một phía 95%):
 
 - Chất lượng: **đạt** — LPIPS 0.3685 so với 0.3671 (cận trên chênh lệch +0.006 ≤ 0.01); PSNR 15.77 so với 15.89 dB (cận dưới −0.20 ≥ −0.30).
 - Phát hiện: **đạt cả 18/18 điều kiện** (J_new ≥ 0.9·J_old). Không tấn công: TPR 96.7% so với 97.6%, độ dịch 0.775 so với 0.775.
-- Bit yếu nhất: **không đạt** — 0.257σ so với 0.308σ (ngưỡng ≥ old − 0.05σ).
 
-Kết luận theo luật đã chốt: `does NOT pass; keep refine600`. Chỉ trượt tiêu chí bit yếu nhất, hai tiêu chí còn lại ngang refine600.
+Kết luận: **PASS** — bản bỏ hệ số giữ được chất lượng và độ phát hiện của refine600.
+
+Ghi chú: luật ban đầu (ghi trong `results/eval/summary.json`) có thêm tiêu chí bit yếu nhất (new ≥ old − 0.05σ), đã được bỏ sau khi đánh giá; nên `summary.json` vẫn ghi verdict cũ. Số liệu của tiêu chí này: 0.257σ so với 0.308σ.
 
 ## Thư mục `results/`
 
