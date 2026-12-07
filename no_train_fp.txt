@@ -1,0 +1,209 @@
+# Implement Training-Free Inference-Time Semantic Carrier Injection
+
+## 1. Mục tiêu
+
+Phát triển phiên bản training-free của phương pháp `structure32_twophase` trong repository:
+
+https://github.com/ducthinhh1002/Malicious_quantization/tree/main/structure32_twophase
+
+Phương pháp hiện tại đã chứng minh hiệu quả của semantic PCA carrier khi nhúng tín hiệu vào weights của teacher. Bây giờ cần kiểm tra liệu có thể nhúng tín hiệu vào cùng carrier ngay tại inference mà vẫn đảm bảo chất lượng ảnh và tốc độ sinh ảnh hay không.
+
+Giai đoạn này chỉ tập trung vào teacher SD2.1. Không thực hiện student training hoặc distillation.
+
+## 2. Yêu cầu bắt buộc
+
+- Giữ nguyên semantic carrier hiện tại, bao gồm PCA basis, mean, standard deviations, 32 selected PCs và fingerprint key.
+- Giữ nguyên semantic reader và verifier hiện tại.
+- Không fit lại PCA, không tạo carrier mới.
+- Không huấn luyện hoặc thay đổi bất kỳ weights nào của SD2.1.
+- Không sử dụng LoRA để nhúng fingerprint.
+- Không thay đổi 50 bước denoising thông thường.
+- Không thay đổi threshold của verifier để cải thiện kết quả.
+- Tạo thư mục triển khai mới, ví dụ `structure32_inference`, không sửa hoặc ghi đè phương pháp cũ.
+
+Kiểm tra hash của carrier để đảm bảo sử dụng đúng artifact của `structure32_twophase`.
+
+## 3. Phương pháp đề xuất
+
+Sử dụng SD2.1 sạch để thực hiện toàn bộ quá trình denoising như bình thường, thu được final latent z₀.
+
+Trước khi đưa z₀ vào VAE Decoder, thực hiện một số bước gradient update trực tiếp trên latent để nhúng fingerprint.
+
+Sử dụng frozen semantic reader hiện tại:
+
+- SD2.1 U-Net tại timestep t = 0.
+- Conditioning theo prompt tương ứng.
+- Trích xuất mid-block features.
+- Global Average Pooling.
+- Chiếu lên 32 hướng PCA và chuẩn hóa như phương pháp gốc.
+
+Tính tọa độ sạch q₀ từ z₀ và giữ cố định trong toàn bộ quá trình tối ưu.
+
+Sử dụng đúng cơ chế target shift của `structure32_twophase`:
+
+```python
+q0 = carrier.coordinates(reader(z0)).detach()
+r0 = (q0 * signs).mean(dim=-1)
+a = (target - r0).clamp_min(0)
+q_target = q0 + a[:, None] * signs[None, :]
+```
+
+Trong đó target lấy trực tiếp từ calibration artifact gốc:
+
+```python
+target = threshold + kappa * sigma_clean
+```
+
+Giá trị hiện tại khoảng 0.6393616.
+
+Fingerprint loss:
+
+```python
+q = carrier.coordinates(reader(z))
+loss = (q - q_target).square().mean()
+```
+
+Chỉ tính gradient đối với latent z và cập nhật latent theo hướng giảm loss. Toàn bộ model parameters phải được đóng băng.
+
+Ưu tiên normalized gradient update theo từng sample để tránh sự phụ thuộc quá lớn vào magnitude của gradient và batch size.
+
+Sau khi hoàn tất cập nhật latent, sử dụng VAE Decoder và image postprocessing gốc để sinh ảnh cuối cùng.
+
+Lưu ý:
+
+- Không tối ưu trực tiếp pixel.
+- Không backpropagate qua 50 bước denoising.
+- Không chạy phần decoder của semantic U-Net reader nếu không cần thiết.
+- Không sử dụng VAE-cycle loss trong phiên bản thử nghiệm đầu tiên.
+- Không thêm nhiều loss term hoặc hyperparameter không cần thiết.
+- Không thực hiện tối ưu latent trong `torch.inference_mode()`; phải đảm bảo autograd hoạt động đối với latent trong khi models vẫn được frozen.
+
+## 4. Các phiên bản cần thử nghiệm
+
+| Variant | Phương pháp |
+|---|---|
+| Clean | SD2.1 nguyên bản |
+| Inject-1 | 1 latent gradient update |
+| Inject-3 | 3 latent gradient updates |
+| Inject-5 | 5 latent gradient updates |
+| Structure32-twophase | Phương pháp train weights hiện tại, làm reference |
+
+Sử dụng cùng prompts, seeds, resolution, CFG scale và scheduler.
+
+Chỉ sử dụng một step-size parameter chung cho các phiên bản inference injection. Có thể calibration trên tối đa 200 validation prompts, sau đó cố định parameter cho toàn bộ test.
+
+Không lựa chọn hyperparameter dựa trên test set. Không calibration lại theo từng group size hoặc attack.
+
+Ưu tiên tìm phiên bản có số lần gradient update ít nhất mà vẫn đảm bảo fingerprint strength, bit accuracy và image quality.
+
+## 5. Đánh giá verifier trên teacher
+
+Sử dụng 1.000 test prompts của phương pháp hiện tại.
+
+Verifier phải đọc ảnh RGB cuối cùng sau khi ảnh đã được decode và lưu thành PNG, không được sử dụng trực tiếp latent đã tối ưu để báo cáo kết quả detection chính thức.
+
+Báo cáo:
+
+- Fingerprint score distribution trên clean và marked images.
+- Mean fingerprint score.
+- Mean signed coordinate shift.
+- Signed coordinate shift của từng bit trong 32 bit.
+- Weakest-bit shift.
+- Bit accuracy.
+- TPR và FPR tại threshold đã được cố định.
+- Detection efficiency J và n99 như evaluator hiện tại.
+- Aggregate verification với các group size 8, 16, 32, 64, 128 và 256, sử dụng verifier và detection protocol gốc.
+
+Báo cáo thêm fingerprint score trước và sau VAE Decode–Encode để kiểm tra mức độ bảo toàn tín hiệu khi chuyển từ latent sang ảnh thực tế.
+
+Không chỉ tối ưu hoặc báo cáo scalar score trung bình, vì một số bit có thể rất mạnh trong khi những bit khác gần như không mang tín hiệu.
+
+Trước tiên chỉ đánh giá điều kiện không có attack. Nếu kết quả tốt, sử dụng lại attack suite hiện tại để đánh giá robustness mà không thay đổi carrier hoặc verifier.
+
+## 6. Đánh giá chất lượng ảnh
+
+So sánh ảnh marked với ảnh clean được sinh từ cùng prompt và initial noise.
+
+Báo cáo:
+
+- LPIPS.
+- PSNR.
+- CLIP Score nếu evaluator hiện tại hỗ trợ.
+- So sánh trực quan một số cặp ảnh clean/marked.
+- Relative latent perturbation norm.
+
+So sánh với chất lượng ảnh của `structure32_twophase`.
+
+Ưu tiên phiên bản có chất lượng ảnh tương đương hoặc tốt hơn phương pháp train weights hiện tại.
+
+## 7. Đánh giá tốc độ inference
+
+Đây là một trong những mục tiêu quan trọng nhất của thí nghiệm.
+
+Benchmark trên cùng GPU, cùng precision và cùng batch size.
+
+Đo riêng:
+
+- Standard denoising latency.
+- Carrier injection latency.
+- VAE decoding latency.
+- Total generation latency.
+- Images per second.
+- Peak GPU memory.
+- Relative inference overhead so với clean SD2.1.
+
+Sử dụng CUDA synchronization hoặc CUDA events để đo thời gian chính xác. Thực hiện warm-up trước khi benchmark.
+
+Báo cáo latency trung bình, median và P95.
+
+Benchmark ít nhất với batch size 1 và batch size 4 nếu bộ nhớ cho phép.
+
+Không tính thời gian load model, load carrier, calibration, lưu ảnh hoặc chạy verifier offline vào generation latency. Tuy nhiên, phải tính toàn bộ chi phí semantic reader forward, backward và latent update trong carrier injection latency.
+
+Nếu tái sử dụng final latent giữa các variant để tiết kiệm chi phí evaluation, vẫn phải benchmark end-to-end inference một cách độc lập và công bằng.
+
+## 8. Bảng kết quả mong muốn
+
+Bảng 1: Fingerprint effectiveness.
+
+| Method | Score shift | Weakest bit | Bit Acc | TPR | FPR | J |
+|---|---|---|---|---|---|---|
+| Clean | | | | | | |
+| Inject-1 | | | | | | |
+| Inject-3 | | | | | | |
+| Inject-5 | | | | | | |
+| Structure32-twophase | | | | | | |
+
+Bảng 2: Quality and efficiency.
+
+| Method | LPIPS | PSNR | CLIP | Latency | Overhead | GPU Memory |
+|---|---|---|---|---|---|---|
+| Clean | | | | | | |
+| Inject-1 | | | | | | |
+| Inject-3 | | | | | | |
+| Inject-5 | | | | | | |
+| Structure32-twophase | | | | | | |
+
+Bảng 3: Aggregate verification theo group size.
+
+## 9. Quy trình thực hiện
+
+1. Đọc và kiểm tra implementation hiện tại của semantic carrier, reader và verifier.
+2. Triển khai final-latent injection.
+3. Smoke test trên 8 prompts, kiểm tra gradient hợp lệ và model weights không thay đổi.
+4. Calibration step size trên validation set.
+5. Đánh giá fingerprint và image quality trên teacher test set.
+6. Benchmark inference latency.
+7. Tổng hợp kết quả và xác định số bước latent update tối ưu.
+
+Nếu direct latent injection không duy trì được fingerprint sau VAE Decode–Encode, báo cáo rõ vấn đề trước khi mở rộng sang VAE-cycle-aware optimization hoặc late-denoising guidance.
+
+Không tự động mở rộng sang student training ở giai đoạn này.
+
+## 10. Deliverables
+
+Cung cấp implementation hoàn chỉnh, script chạy thí nghiệm, config, logs và kết quả dạng JSON/CSV.
+
+Có cơ chế resume để tránh chạy lại các thí nghiệm đã hoàn thành. Lưu kết quả trong output directory riêng, ghi rõ model identity, carrier hash, step size, số lần update và inference configuration.
+
+Mục tiêu cuối cùng là xác định liệu semantic PCA carrier hiện tại có thể được nhúng hiệu quả tại inference với chi phí bổ sung thấp, hoàn toàn không cần train vào weights hay không.

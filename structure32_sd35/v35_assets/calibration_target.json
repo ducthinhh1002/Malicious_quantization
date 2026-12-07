@@ -1,0 +1,23 @@
+{
+  "objective": "threshold_cfg_v1",
+  "verifier": "sd35",
+  "threshold": 0.4575070142745972,
+  "sigma_clean": 0.1811896314217857,
+  "std_ddof": 0,
+  "n": 5000,
+  "target_fpr": 0.01,
+  "comparison": ">= threshold",
+  "empirical_fpr": 0.01,
+  "score_sha256": "8d552bf6c4057173e1959ceae67486641571b03bb0a23312fb40b9179281990a",
+  "carrier_sha256": "82b0f5891f05a23916422a307f5d93c156ee757c80edc3c793a1d4d2a0f80b5e",
+  "data_source": "clean SD3.5 calibration split",
+  "clean_calibration": "240b58dad3151bc80bcb2774cb28b353fc1122bf8997caf3f04edb0d38bb13ad",
+  "targets": [
+    {
+      "kappa": 1.0,
+      "target_score": 0.638696645696383
+    }
+  ],
+  "test_used": false,
+  "validation_used": false
+}

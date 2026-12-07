@@ -49,3 +49,16 @@ __pycache__/
 /structure_student_rank4/
 /structure8_teacher_fixed_manipulation/
 /structure8_teacher_matched_manipulation/
+# Local-only: connection notes, credentials, HF token
+/ketnoi/
+/radioactive_students/hf_token.txt
+**/hf_token.txt
+# Internal planning spreadsheet (not research material)
+/*TLA_Quy hoach tai nguyen*.xlsx
+# Heavy data: teacher images live in the HF dataset peterparrker123/structure32-sd35-teacher
+/structure32_sd35/v35_wm_train/
+/structure32_sd35/v35_wm_test/
+/structure32_sd35/clean_test/
+/structure32_sd35/hf_upload/
+/structure32_sd35/hf_upload.log
+/radioactive_students/work/
