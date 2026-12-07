@@ -1,0 +1,387 @@
+# CODEX TASK — Benchmark Five T2I Watermarking Methods Under Diffusion-to-Diffusion Distillation
+
+## 1. Mục tiêu và nguyên tắc cốt lõi
+
+Xây dựng benchmark đánh giá khả năng truyền watermark qua diffusion-to-diffusion distillation cho 5 phương pháp:
+
+1. Stable Signature (ICCV 2023)
+2. GaussMarker (ICML 2025)
+3. TrustMark (ICCV 2025)
+4. GROW (CVPR 2026)
+5. SERUM (ICLR 2026)
+
+**Tôn chỉ quan trọng nhất:**
+
+> Giữ nguyên phương pháp của tác giả, từ watermark embedding, training, verifier đến experimental settings. Chúng ta chỉ đưa các phương pháp đó vào kịch bản teacher → student distillation để kiểm tra khả năng truyền watermark.
+
+Cần phân biệt rõ ba thành phần:
+
+| Thành phần | Nguồn triển khai |
+|---|---|
+| **Teacher watermarking** | Hoàn toàn theo paper và official code của từng baseline |
+| **Data splitting** | Teacher watermark-training data phải khác student distillation data; nên tham khảo và dùng lại cách chia trong `new_prompt_sd14` |
+| **Student distillation** | Tái sử dụng các student-training implementations đã có trong `Malicious_quantization` |
+
+**Không lấy bất kỳ thuật toán watermark embedding, fingerprint training hay verification nào từ `Malicious_quantization` để thay thế phương pháp của các tác giả.**
+
+Repository đó chỉ đóng vai trò tham chiếu cho **cách tổ chức dữ liệu và code huấn luyện student**.
+
+## 2. Original methods — Giữ nguyên code và settings của paper
+
+Phải ưu tiên sao chép hoặc tái sử dụng trực tiếp official implementation thay vì tự viết lại thuật toán từ mô tả.
+
+| Method | Official repository | Primary verification cần tái hiện |
+|---|---|---|
+| Stable Signature | https://github.com/facebookresearch/stable_signature | Statistical bit-match detection |
+| GaussMarker | https://github.com/SunnierLee/GaussMarker | Full dual-domain fused-score detection, TPR@1%FPR và Bit Accuracy |
+| TrustMark | https://github.com/adobe/trustmark | Raw Bit Accuracy theo main results |
+| GROW | https://github.com/luopengchen/GROW | Message Accuracy (M-ACC) |
+| SERUM | https://github.com/Hubizon/SERUM | Detector-based TPR@1%FPR |
+
+### 2.1. Stable Signature
+
+Paper: https://openaccess.thecvf.com/content/ICCV2023/html/Fernandez_The_Stable_Signature_Rooting_Watermarks_in_Latent_Diffusion_Models_ICCV_2023_paper.html
+
+Code: `finetune_ldm_decoder.py`, `run_evals.py`, `decoding.ipynb`.
+
+- Giữ nguyên cơ chế nhúng watermark bằng fine-tuning VAE decoder.
+- Sử dụng pretrained 48-bit watermark extractor.
+- Verification theo statistical bit-match test và null hypothesis của paper.
+- Sử dụng detection setting trong main results.
+
+**Threshold:** Sử dụng analytical verification của paper; không tự thêm empirical calibration.
+
+### 2.2. GaussMarker
+
+Paper: https://proceedings.mlr.press/v267/li25ae.html
+
+Code: `gaussmarker_gen.py`, `gaussmarker_det.py`, `watermark.py`, `train_GNR.py`.
+
+- Giữ nguyên cả spatial-domain và frequency-domain watermark.
+- Sử dụng Gaussian Noise Restorer và learned score-fusion classifier.
+- Verification chính là full dual-domain verifier dùng trong main results.
+- Báo cáo TPR@1%FPR và Bit Accuracy theo paper.
+
+**Threshold:** Với final fused detection score, xác định ở 1% FPR bằng independent clean SD2.1 teacher data, sau đó cố định khi đánh giá students.
+
+### 2.3. TrustMark
+
+Paper: https://collomosse.com/pubs/Bui-ICCV-2025.pdf
+
+Code: `python/trustmark/trustmark.py`, `python/trustmark/model.py`, `python/trustmark/datalayer.py`.
+
+- Sử dụng pretrained watermark encoder/decoder chính thức.
+- Giữ đúng embedding mechanism và experimental settings của paper.
+- Main results của paper sử dụng raw Bit Accuracy, không sử dụng BCH/ECC trong reported experiments.
+- Kiểm tra kỹ vì official package hiện tại có thể bật ECC theo mặc định.
+
+**Verification:** Raw Bit Accuracy theo main results; không bổ sung empirical detection threshold.
+
+### 2.4. GROW
+
+Paper: https://openaccess.thecvf.com/content/CVPR2026/html/Luo_GROW_Watermark_Generation_with_Progressive_Guidance_for_Diffusion_Models_CVPR_2026_paper.html
+
+Code: `GROW/grow/watermark.py`, `GROW/grow/codec.py`, `GROW/grow/config.py`.
+
+- Giữ nguyên progressive-guidance watermark generation.
+- Dùng official inversion-free message extraction.
+- Main metric là Message Accuracy (M-ACC).
+- Kiểm tra cấu hình 16-bit payload và các hyperparameters trong paper vì defaults của repository có thể khác.
+
+**Verification:** Exact-message recovery như main results; không tự bổ sung empirical detection threshold.
+
+### 2.5. SERUM
+
+Paper: https://proceedings.iclr.cc/paper_files/paper/2026/file/7444ca5ef9b57c70fb2b91b90e9583a0-Paper-Conference.pdf
+
+Code: `src/models/watermark.py`, `src/models/score_model.py`, `src/evaluation/eval.py`, `configs/config_sd21.yaml`.
+
+- Giữ nguyên watermark injection và trained detector.
+- Main metric là TPR@1%FPR.
+- Sử dụng native detector và verification code.
+
+**Threshold:** Xác định bằng independent clean SD2.1 teacher data. Freeze threshold và áp dụng cho mọi student.
+
+## 3. Quy định về verifier và threshold
+
+**Nếu một paper có nhiều verifier hoặc evaluation modes, phải chọn cách được tác giả sử dụng để báo cáo trong bảng kết quả chính (main results).**
+
+Không tự tạo verifier mới hoặc thay đổi metric để các baseline có cùng một cách đánh giá.
+
+Về threshold:
+
+- Phương pháp có analytical null hypothesis: dùng phép kiểm định gốc.
+- Phương pháp báo cáo trực tiếp Bit Accuracy hoặc Message Accuracy: giữ nguyên metric đó.
+- Phương pháp cần empirical detection threshold: chỉ xác định trên independent clean SD2.1 teacher data.
+- Target FPR = 1% đối với các verifier sử dụng TPR@1%FPR.
+- Sau calibration, threshold phải được giữ cố định cho teacher và tất cả students.
+- Nếu paper có threshold riêng theo manipulation, giữ nguyên cách tổ chức đó, nhưng chỉ dùng clean teacher để xác định.
+
+**Tuyệt đối không có student-specific threshold.**
+
+Không tự bổ sung model-level aggregation, FKR hoặc verification mechanism không thuộc paper gốc.
+
+## 4. DATA PROTOCOL — Phân biệt teacher training và student distillation
+
+**Yêu cầu cốt lõi của kịch bản thực nghiệm: Dữ liệu dùng để huấn luyện watermark cho teacher và dữ liệu dùng để distill student phải khác nhau.**
+
+Trong thực tế, chủ sở hữu teacher không biết bên thứ ba sẽ dùng những prompt nào để distill. Vì vậy không được giả định student được huấn luyện trên cùng dữ liệu đã dùng để nhúng watermark vào teacher.
+
+**Cách chia dữ liệu này đã được triển khai trong repository của nhóm và nên được tham khảo, tái sử dụng.**
+
+Reference:
+
+https://github.com/ducthinhh1002/Malicious_quantization/tree/main/new_prompt_sd14
+
+Đặc biệt:
+
+`new_prompt_sd14/source/prompts.json`
+
+### 4.1. Teacher watermark training
+
+Mỗi baseline huấn luyện hoặc chuẩn bị watermark component theo **đúng official paper/code của phương pháp đó**.
+
+- Nếu phương pháp cần fine-tune teacher components, dùng training procedure và data requirements tương ứng với paper.
+- Nếu phương pháp dùng pretrained components hoặc training-free embedding, giữ nguyên cách triển khai của tác giả.
+- Không đưa distillation training prompts vào quá trình huấn luyện watermark teacher.
+- Không sử dụng bất kỳ watermark-training implementation nào từ repository tham chiếu của nhóm cho các baseline.
+
+### 4.2. Teacher image generation cho student distillation
+
+Dùng cùng 5.000 COCO prompts mới từ:
+
+`new_prompt_sd14/source/prompts.json → train`
+
+Các prompt này tách biệt với dữ liệu huấn luyện watermark teacher.
+
+Với từng baseline:
+
+1. Chuẩn bị SD2.1 teacher theo original watermarking method.
+2. Sử dụng 5.000 distillation prompts mới.
+3. Sinh 5.000 watermarked teacher images bằng **official generation/embedding implementation của baseline đó**.
+4. Lưu các cặp `(prompt, generated image)` để train student.
+
+**Chú ý:** Teacher image generation phải tuân theo cơ chế nhúng watermark của từng baseline, không thay bằng cơ chế sinh ảnh hoặc watermark embedding của phương pháp khác.
+
+Chỉ có prompt list và data organization là dùng chung.
+
+### 4.3. Student distillation training
+
+Student train trên 5.000 cặp `(prompt, watermarked teacher image)` vừa tạo.
+
+**Ở riêng bước huấn luyện student, ưu tiên copy/reuse trực tiếp student-training code đã có trong `Malicious_quantization`.**
+
+Đây là code training student bằng diffusion loss thông thường, không phải code training watermark cho teacher.
+
+Các bước cần thực hiện:
+
+- Xác định đúng trainer hiện có cho mỗi student architecture.
+- Dùng lại training loop, optimizer, LoRA configuration, checkpointing, resume và các thiết lập liên quan.
+- Thay input training-image directory bằng bộ ảnh watermarked teacher của baseline tương ứng.
+- Giữ nguyên các training settings cho cùng một student configuration.
+
+Không tự viết student trainer mới nếu implementation tương ứng đã tồn tại.
+
+### 4.4. Validation và test
+
+Dùng các split hiện có:
+
+| Split | Số prompts | Mục đích |
+|---|---:|---|
+| Train | 5.000 | Generate teacher images để distill student |
+| Validation | 1.000 | Student validation theo training protocol hiện có |
+| Test | 1.000 | Test teacher và students |
+
+Train, validation và test phải tách biệt.
+
+Teacher và students sử dụng cùng test prompts nhưng tự sinh ảnh từ model tương ứng.
+
+Ngoài ra, hỗ trợ tập test OOD ngoài COCO đã sử dụng trong các thí nghiệm hiện tại nếu có manifest/code tương ứng.
+
+### 4.5. Calibration data
+
+`new_prompt_sd14/source/prompts.json` có calibration split rỗng.
+
+Nếu baseline cần empirical threshold:
+
+- Chuẩn bị calibration data độc lập.
+- Sinh negative images bằng clean SD2.1 teacher.
+- Xác định threshold theo native verifier của baseline.
+- Freeze threshold trước khi đánh giá watermarked teacher và students.
+
+Nếu baseline không cần empirical calibration trong main-results verification thì không tự thêm bước này.
+
+### 4.6. Nguyên tắc dùng chung data
+
+Với tất cả baseline:
+
+- Cùng distillation prompt list.
+- Cùng validation/test prompt lists.
+- Mỗi baseline tự sinh bộ watermarked teacher images.
+- Các student thuộc cùng baseline sử dụng cùng bộ training-image data phù hợp.
+- Student training code được tái sử dụng từ implementation hiện có.
+
+**Tóm lại:** Chỉ tham khảo và tái sử dụng cơ chế chia data từ `new_prompt_sd14`, cùng code student training đã có. Không dùng watermark embedding hoặc teacher-training code từ repository này để triển khai baseline.
+
+## 5. Student architectures và distillation settings
+
+Cần đánh giá:
+
+| Student | Adaptation |
+|---|---|
+| SD1.4 | Full FT, LoRA r32/r16/r4 |
+| SANA-0.6B | Full FT, LoRA r32/r16/r4 |
+| PixArt-α 512 | Full FT, LoRA r32/r16/r4 |
+
+Kiểm tra các student-training implementations đã có trong repository:
+
+https://github.com/ducthinhh1002/Malicious_quantization
+
+Luồng SD1.4 mới:
+
+https://github.com/ducthinhh1002/Malicious_quantization/tree/main/new_prompt_sd14
+
+Đặc biệt kiểm tra:
+
+- `pipeline/student/`
+- `harness/student.py`
+- `harness/vendor/diffusers/`
+- Các scripts và configurations tương ứng với SANA và PixArt.
+
+Giữ nguyên training settings của từng architecture/adaptation theo implementation thực tế đã sử dụng.
+
+Ví dụ, `new_prompt_sd14` có SD1.4 LoRA r32 với 20.000 updates, batch size 4. Không mặc định áp dụng configuration này cho các kiến trúc khác.
+
+Nếu chưa tìm thấy implementation hiện có cho một configuration, ghi nhận rõ trước khi viết code mới.
+
+## 6. Evaluation
+
+Mỗi baseline sử dụng:
+
+- Native verifier và metric như main results của paper.
+- Test prompts chung.
+- Cùng các image manipulation settings khi so sánh robustness.
+- Các image quality metrics phù hợp như CLIPScore, FID, KID.
+
+Không thay đổi watermark embedding hoặc verifier để phù hợp với student architecture.
+
+Không bổ sung một phương pháp verification mới chỉ nhằm chuẩn hóa metrics giữa các baseline.
+
+## 7. BẮT BUỘC CROSS-CHECK TRƯỚC KHI TRIỂN KHAI
+
+Codex cần kiểm tra hai phần độc lập.
+
+### A. Baseline watermarking
+
+Đối chiếu paper và official source code để xác nhận:
+
+1. Main results dùng verifier nào?
+2. Các file/functions embedding và verification tương ứng nằm ở đâu?
+3. Payload, hyperparameters, pretrained weights và sampling settings thực sự là gì?
+4. Có cần empirical threshold hay không?
+5. Nếu code hiện tại khác paper, cần chọn configuration nào để tái hiện main results?
+6. Official implementation có hỗ trợ SD2.1 teacher đúng cấu hình cần thiết không?
+
+### B. Data và student distillation
+
+Đối chiếu `Malicious_quantization` để xác nhận:
+
+1. Prompt splits nào được dùng trong `new_prompt_sd14`?
+2. Teacher watermark-training prompts và student-distillation prompts được tách biệt thế nào?
+3. Scripts nào tạo dataset `(prompt, teacher image)` cho student?
+4. Student-training code nằm ở đâu cho SD1.4, SANA và PixArt?
+5. Training configurations và checkpoint-selection settings thực tế là gì?
+6. Cần thay đổi những input paths hoặc wrappers nào để đưa teacher images của từng baseline vào student trainer hiện có?
+
+**Đặc biệt phải kiểm tra rằng code tham khảo không vô tình đưa watermark embedding của phương pháp khác vào teacher.**
+
+### Tài liệu audit
+
+Tạo hai file:
+
+- `METHOD_AUDIT.md`: official paper/code, commit SHA, verifier trong main results, metric, threshold và settings.
+- `DATA_DISTILLATION_AUDIT.md`: prompt splits, data paths, existing student-training scripts và những phần code được tái sử dụng.
+
+Chỉ sau khi hoàn tất kiểm tra chéo mới tiến hành tích hợp từng baseline.
+
+Nếu còn điểm chưa rõ, ghi cụ thể trong audit thay vì tự giả định.
+
+## 8. Cách triển khai
+
+Tổ chức repository theo hướng đơn giản:
+
+```text
+benchmark/
+├── methods/
+│   ├── stable_signature/
+│   ├── gaussmarker/
+│   ├── trustmark/
+│   ├── grow/
+│   └── serum/
+├── shared/
+│   ├── data/
+│   ├── student_training/
+│   ├── manipulations/
+│   └── evaluation/
+├── configs/
+├── scripts/
+├── tests/
+└── docs/
+```
+
+Trong đó:
+
+- `methods/`: Official embedding và verification code của từng baseline.
+- `shared/data/`: Prompt manifests, dataset organization, data-integrity checks.
+- `shared/student_training/`: Reused student-distillation code từ repository tham chiếu.
+- `shared/evaluation/`: Shared test orchestration và utility metrics; mỗi baseline vẫn sử dụng native verifier.
+
+Triển khai từng baseline một, ưu tiên Stable Signature trước.
+
+## 9. Giới hạn nhiệm vụ Codex
+
+Máy local không có GPU.
+
+Codex chỉ được:
+
+- Đọc và đối chiếu paper/code.
+- Copy/reuse official implementations.
+- Tái sử dụng existing student-training code.
+- Viết integration wrappers, configurations và shell/PBS scripts.
+- Viết CPU unit tests nhẹ.
+- Chuẩn bị README và audit documents.
+
+Không download pretrained model weights hoặc datasets lớn.
+
+Không chạy generation, inference, GPU training hoặc benchmarking trên local.
+
+Không tự chạy experiments trên server.
+
+Người dùng tự chuyển code lên GPU server, thực hiện thí nghiệm và thu thập kết quả.
+
+## 10. Deliverables
+
+1. Audit paper và official code cho đủ 5 baseline.
+2. Audit data splitting và existing student-training implementations.
+3. Code tích hợp original baseline embedding/verifier.
+4. Student-training scripts được tái sử dụng từ code hiện có.
+5. Shared experiment configurations, evaluation scripts và manipulation scripts.
+6. CPU tests và README hướng dẫn chạy.
+
+---
+
+## FINAL INSTRUCTION — MOST IMPORTANT
+
+**Teacher watermarking:** Use the original method's official code, training procedure and paper settings.
+
+**Data:** Ensure teacher watermark-training data and student-distillation data are different. Prefer reusing the already established prompt splits in `new_prompt_sd14`.
+
+**Student training:** Reuse existing student-distillation implementations from `Malicious_quantization`, but only for student training—not for teacher watermark embedding or verification.
+
+**Verification:** Use exactly the verifier and metric reported in the main results of each original paper.
+
+**Threshold:** For methods requiring empirical calibration, use clean SD2.1 teacher only. Never establish a separate threshold for any student.
+
+**Before implementation:** Cross-check the paper, official code and existing student-distillation code to ensure all three components are integrated correctly.
+
+**Only the distillation scenario is new. The watermarking methods themselves must remain faithful to their original papers.**

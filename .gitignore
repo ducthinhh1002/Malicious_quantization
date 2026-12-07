@@ -39,3 +39,17 @@ __pycache__/
 # Downloaded images stay available locally; Git contains code and manifests.
 /new_prompt_sd14/**/images/
 /new_prompt_sd14/**/technical_smoke/
+
+# Local-only: connection notes, credentials, HF token
+/ketnoi/
+/radioactive_students/hf_token.txt
+**/hf_token.txt
+# Internal planning spreadsheet (not research material)
+/*TLA_Quy hoach tai nguyen*.xlsx
+# Heavy data: teacher images live in the HF dataset peterparrker123/structure32-sd35-teacher
+/structure32_sd35/v35_wm_train/
+/structure32_sd35/v35_wm_test/
+/structure32_sd35/clean_test/
+/structure32_sd35/hf_upload/
+/structure32_sd35/hf_upload.log
+/radioactive_students/work/

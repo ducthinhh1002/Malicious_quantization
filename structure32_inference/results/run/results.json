@@ -1,0 +1,1568 @@
+{
+  "provenance": {
+    "carrier_complete_sha256": "ea4aefe89337d022320c28b3d3cd7578a3f1d3d2ae27491681cb636a63d9a037",
+    "carrier_files": {
+      "pca.pt": "dba3a9f6aedbcdc0be3acba3956acac2f287055a7c097ec0103c41c5b827d1a6",
+      "key.json": "fd525911d375d5baf657003ac62a714cc1ec323524b0d38d10c7bb73f5793822",
+      "stability.json": "627ceba1c90bfa0dbb1ca051f1984ca65dc9d097f2d9e4c337bb305a342da168",
+      "provenance.json": "6c9535dd80464cc5a71471aba4a62c01289bfab0a8909667a32cf5eac030c6f7"
+    },
+    "calibration_target_sha256": "eb8f4ce06b7eb393103e13465b9aacc3385cd715236c210bc424f26b3f5c8cf2",
+    "threshold_tau": 0.46279951930046087,
+    "sigma_clean": 0.17656211496302668,
+    "kappa": 1.0,
+    "target": 0.6393616342634876,
+    "model": "/var/lib/vllm/runtime/cache/Manojb--stable-diffusion-2-1-base/0094d483a120f3f33dafbd187ea4aa60d10de75c",
+    "model_hashes": {
+      "feature_extractor/preprocessor_config.json": "2a1da83b5e1032aaeef397552ddb408dca0d8cd1dc58f61bf6abf38d6f33a0a2",
+      "model_index.json": "518553e098fdaa4153d9a92139e344e44f53bb329c22f383293e3099c4f1bad2",
+      "scheduler/scheduler_config.json": "11ac5627d7df0fa344b875c4b5722b1767a8a2aa1684c2cf8b4d614300127234",
+      "text_encoder/config.json": "7e33bfc475f6cf76e69b28b101993ca834d1f22ff4d35caefde32d63d4f42fba",
+      "text_encoder/model.safetensors": "cce6febb0b6d876ee5eb24af35e27e764eb4f9b1d0b7c026c8c3333d4cfc916c",
+      "tokenizer/merges.txt": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+      "tokenizer/special_tokens_map.json": "f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6",
+      "tokenizer/tokenizer_config.json": "d562b18a0c6d32a168fce3d7a342fce64579ebacffb98fb71b0affc494fc32d8",
+      "tokenizer/vocab.json": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+      "unet/config.json": "ce0c6d379e3b1d3e1f79338de70c80a1e36f17a6372439a8249b6fb0dfa1b608",
+      "unet/diffusion_pytorch_model.safetensors": "6dfae3e5f7d459b50f4b0850ead945972c75bb0e1897628933e169eb43974214",
+      "vae/config.json": "424117cb534ce03497c41305ed868980123917b2b6abba4bbaa615e968772903",
+      "vae/diffusion_pytorch_model.safetensors": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815"
+    },
+    "prompts_sha256": "c9593dcf889f3d630ff71c974bb7385964ea8bfe120e260ecaee538527c3d866",
+    "code": {
+      "key_metrics.py": "f060d828dd824146f5fd89605b90769c1324d3ed236b02b2578f00e5da7e0393",
+      "method.py": "941a49566c24431d5842f6137a34e960d4edea660011c2ec9c3aea85e29f4578",
+      "bench.py": "f14e8bc32227fc5ac615a805bb36131d98a99d99f9521b592ea9404d39ad5806"
+    },
+    "inference": {
+      "steps": 50,
+      "cfg": 7.5,
+      "resolution": 512,
+      "dtype": "float16",
+      "reader_dtype": "float32",
+      "seed_rule": "config.seed * 1e6 + image_id",
+      "decoder": "pipe.vae.decode + image_processor.postprocess"
+    }
+  },
+  "eta": 4.0,
+  "calibration": {
+    "rule": "smallest eta in GRID whose Inject-1 reaches TPR >= 0.95 at the frozen tau on 200 validation prompts",
+    "grid": [
+      {
+        "eta": 0.25,
+        "k1": {
+          "TPR": 0.02,
+          "FPR_clean": 0.005,
+          "score": 0.1057750130246768,
+          "shift": 0.1151680475512353,
+          "J": 0.34249047338386673,
+          "bit_acc": 0.545625,
+          "latent_score": 0.14299775660037994,
+          "cycle_score": 0.11622253060340881,
+          "relnorm": 0.002198906149715185,
+          "lpips": 8.758742693771637e-05,
+          "psnr": 57.828264999389646
+        },
+        "k3": {
+          "TPR": 0.08,
+          "FPR_clean": 0.005,
+          "score": 0.25620329794482133,
+          "shift": 0.2655963324713798,
+          "J": 0.837206047639799,
+          "bit_acc": 0.61171875,
+          "latent_score": 0.3202371895313263,
+          "cycle_score": 0.2701857089996338,
+          "relnorm": 0.0055415271781384945,
+          "lpips": 0.0003386256594876613,
+          "psnr": 53.128158988952634
+        },
+        "k5": {
+          "TPR": 0.165,
+          "FPR_clean": 0.005,
+          "score": 0.33354384641394064,
+          "shift": 0.3429368809404991,
+          "J": 1.1588352051145627,
+          "bit_acc": 0.644375,
+          "latent_score": 0.4087548851966858,
+          "cycle_score": 0.34772467613220215,
+          "relnorm": 0.00788073893636465,
+          "lpips": 0.0006426049903711828,
+          "psnr": 50.933218536376955
+        }
+      },
+      {
+        "eta": 0.5,
+        "k1": {
+          "TPR": 0.09,
+          "FPR_clean": 0.005,
+          "score": 0.21709213690283377,
+          "shift": 0.22648517142939226,
+          "J": 0.6471893155515758,
+          "bit_acc": 0.589375,
+          "latent_score": 0.2723550796508789,
+          "cycle_score": 0.2291870266199112,
+          "relnorm": 0.00439781229943037,
+          "lpips": 0.0002127831179768691,
+          "psnr": 54.66699632644654
+        },
+        "k3": {
+          "TPR": 0.19,
+          "FPR_clean": 0.005,
+          "score": 0.3488871924489922,
+          "shift": 0.3582802269755507,
+          "J": 1.2131017677420437,
+          "bit_acc": 0.6459375,
+          "latent_score": 0.4194003939628601,
+          "cycle_score": 0.36118438839912415,
+          "relnorm": 0.008480619639158249,
+          "lpips": 0.0007217667680743034,
+          "psnr": 50.64911731719971
+        },
+        "k5": {
+          "TPR": 0.29,
+          "FPR_clean": 0.005,
+          "score": 0.4019717791747738,
+          "shift": 0.41136481370133227,
+          "J": 1.4867796054331333,
+          "bit_acc": 0.67,
+          "latent_score": 0.4788670837879181,
+          "cycle_score": 0.413626492023468,
+          "relnorm": 0.010688240639865398,
+          "lpips": 0.0011037793951618369,
+          "psnr": 49.00229499816894
+        }
+      },
+      {
+        "eta": 0.75,
+        "k1": {
+          "TPR": 0.205,
+          "FPR_clean": 0.005,
+          "score": 0.31930950427410265,
+          "shift": 0.32870253880066114,
+          "J": 0.9058451027826443,
+          "bit_acc": 0.624375,
+          "latent_score": 0.3859652578830719,
+          "cycle_score": 0.33172065019607544,
+          "relnorm": 0.0065967184491455555,
+          "lpips": 0.0003858712588044,
+          "psnr": 52.45973035812378
+        },
+        "k3": {
+          "TPR": 0.245,
+          "FPR_clean": 0.005,
+          "score": 0.37941040881523347,
+          "shift": 0.38880344334179195,
+          "J": 1.3664458807279893,
+          "bit_acc": 0.65484375,
+          "latent_score": 0.44932499527931213,
+          "cycle_score": 0.3902653455734253,
+          "relnorm": 0.010565707460045815,
+          "lpips": 0.000997182060018531,
+          "psnr": 49.29289957046509
+        },
+        "k5": {
+          "TPR": 0.38,
+          "FPR_clean": 0.005,
+          "score": 0.42700415377236367,
+          "shift": 0.43639718829892216,
+          "J": 1.6490252352948398,
+          "bit_acc": 0.67703125,
+          "latent_score": 0.5008447170257568,
+          "cycle_score": 0.4377008080482483,
+          "relnorm": 0.0130702443420887,
+          "lpips": 0.0014302520731143886,
+          "psnr": 47.636238479614256
+        }
+      },
+      {
+        "eta": 1.0,
+        "k1": {
+          "TPR": 0.375,
+          "FPR_clean": 0.005,
+          "score": 0.40895027798419503,
+          "shift": 0.4183433125107535,
+          "J": 1.1163470900434742,
+          "bit_acc": 0.65515625,
+          "latent_score": 0.4833879768848419,
+          "cycle_score": 0.42217814922332764,
+          "relnorm": 0.00879562459886074,
+          "lpips": 0.0006034581855965371,
+          "psnr": 50.71954061508179
+        },
+        "k3": {
+          "TPR": 0.3,
+          "FPR_clean": 0.005,
+          "score": 0.39032609739595503,
+          "shift": 0.3997191319225135,
+          "J": 1.4138823101478204,
+          "bit_acc": 0.65796875,
+          "latent_score": 0.45592978596687317,
+          "cycle_score": 0.4005357325077057,
+          "relnorm": 0.0127495052292943,
+          "lpips": 0.0012780865771492246,
+          "psnr": 48.076668186187746
+        },
+        "k5": {
+          "TPR": 0.445,
+          "FPR_clean": 0.005,
+          "score": 0.43892029779014535,
+          "shift": 0.44831333231670384,
+          "J": 1.7301748796023517,
+          "bit_acc": 0.67796875,
+          "latent_score": 0.5082706212997437,
+          "cycle_score": 0.4490581750869751,
+          "relnorm": 0.015764109790325165,
+          "lpips": 0.0018212123290868476,
+          "psnr": 46.34907653808594
+        }
+      },
+      {
+        "eta": 1.5,
+        "k1": {
+          "TPR": 0.675,
+          "FPR_clean": 0.005,
+          "score": 0.5575422862040876,
+          "shift": 0.5669353207306461,
+          "J": 1.4438950640496413,
+          "bit_acc": 0.69453125,
+          "latent_score": 0.6369975209236145,
+          "cycle_score": 0.5704392194747925,
+          "relnorm": 0.013193436898291111,
+          "lpips": 0.0011687358782364755,
+          "psnr": 48.026963005065916
+        },
+        "k3": {
+          "TPR": 0.335,
+          "FPR_clean": 0.005,
+          "score": 0.40200409545934007,
+          "shift": 0.41139712998589856,
+          "J": 1.4490448094206891,
+          "bit_acc": 0.6528125,
+          "latent_score": 0.45855996012687683,
+          "cycle_score": 0.40941691398620605,
+          "relnorm": 0.01809617504477501,
+          "lpips": 0.0020581294926523695,
+          "psnr": 45.7733514213562
+        },
+        "k5": {
+          "TPR": 0.375,
+          "FPR_clean": 0.005,
+          "score": 0.43437979428746987,
+          "shift": 0.44377282881402835,
+          "J": 1.5976260299112426,
+          "bit_acc": 0.66828125,
+          "latent_score": 0.490203320980072,
+          "cycle_score": 0.44130682945251465,
+          "relnorm": 0.022104401141405106,
+          "lpips": 0.0029602599435020237,
+          "psnr": 43.99552261352539
+        }
+      },
+      {
+        "eta": 2.0,
+        "k1": {
+          "TPR": 0.78,
+          "FPR_clean": 0.005,
+          "score": 0.6708003613530127,
+          "shift": 0.6801933958795712,
+          "J": 1.684687073674265,
+          "bit_acc": 0.71921875,
+          "latent_score": 0.7483959794044495,
+          "cycle_score": 0.6818417310714722,
+          "relnorm": 0.01759124919772148,
+          "lpips": 0.0018858991337037878,
+          "psnr": 45.97482999801636
+        },
+        "k3": {
+          "TPR": 0.365,
+          "FPR_clean": 0.005,
+          "score": 0.4148195738135962,
+          "shift": 0.4242126083401547,
+          "J": 1.4294876779649317,
+          "bit_acc": 0.6465625,
+          "latent_score": 0.46011948585510254,
+          "cycle_score": 0.41978228092193604,
+          "relnorm": 0.02420974336564541,
+          "lpips": 0.0032080686863628217,
+          "psnr": 43.70282499313355
+        },
+        "k5": {
+          "TPR": 0.38,
+          "FPR_clean": 0.005,
+          "score": 0.4275542901992492,
+          "shift": 0.43694732472580766,
+          "J": 1.5009045456206027,
+          "bit_acc": 0.66125,
+          "latent_score": 0.471565842628479,
+          "cycle_score": 0.43264350295066833,
+          "relnorm": 0.029492616653442383,
+          "lpips": 0.004707206041202881,
+          "psnr": 41.87203872680664
+        }
+      },
+      {
+        "eta": 3.0,
+        "k1": {
+          "TPR": 0.925,
+          "FPR_clean": 0.005,
+          "score": 0.8210800824707758,
+          "shift": 0.8304731169973343,
+          "J": 1.9937427832527295,
+          "bit_acc": 0.73359375,
+          "latent_score": 0.8901503086090088,
+          "cycle_score": 0.8315844535827637,
+          "relnorm": 0.02638687565922737,
+          "lpips": 0.0037419831485021857,
+          "psnr": 42.94887266159058
+        },
+        "k3": {
+          "TPR": 0.415,
+          "FPR_clean": 0.005,
+          "score": 0.42341473477348585,
+          "shift": 0.43280776930004433,
+          "J": 1.3427116667393781,
+          "bit_acc": 0.6415625,
+          "latent_score": 0.4546860158443451,
+          "cycle_score": 0.426941841840744,
+          "relnorm": 0.03761785104870796,
+          "lpips": 0.006891990695148707,
+          "psnr": 40.377771091461184
+        },
+        "k5": {
+          "TPR": 0.425,
+          "FPR_clean": 0.005,
+          "score": 0.43120788520420317,
+          "shift": 0.44060091973076165,
+          "J": 1.4674337387558425,
+          "bit_acc": 0.6521875,
+          "latent_score": 0.4644339382648468,
+          "cycle_score": 0.4356215298175812,
+          "relnorm": 0.0458284392952919,
+          "lpips": 0.010371630324516445,
+          "psnr": 38.507122621536254
+        }
+      },
+      {
+        "eta": 4.0,
+        "k1": {
+          "TPR": 0.97,
+          "FPR_clean": 0.005,
+          "score": 0.9121304090479043,
+          "shift": 0.9215234435744628,
+          "J": 2.1692342026669973,
+          "bit_acc": 0.73765625,
+          "latent_score": 0.9701652526855469,
+          "cycle_score": 0.9209163188934326,
+          "relnorm": 0.03518249839544296,
+          "lpips": 0.0061463487229775635,
+          "psnr": 40.7514661026001
+        },
+        "k3": {
+          "TPR": 0.435,
+          "FPR_clean": 0.005,
+          "score": 0.4358732479356604,
+          "shift": 0.4452662824622189,
+          "J": 1.260114573434239,
+          "bit_acc": 0.6334375,
+          "latent_score": 0.4547225832939148,
+          "cycle_score": 0.43703925609588623,
+          "relnorm": 0.051835279911756516,
+          "lpips": 0.0126443221536465,
+          "psnr": 37.8195725440979
+        },
+        "k5": {
+          "TPR": 0.455,
+          "FPR_clean": 0.005,
+          "score": 0.43064697975438776,
+          "shift": 0.44004001428094625,
+          "J": 1.3170185475946745,
+          "bit_acc": 0.643125,
+          "latent_score": 0.4502057135105133,
+          "cycle_score": 0.4323296844959259,
+          "relnorm": 0.0634317621588707,
+          "lpips": 0.019431376054417342,
+          "psnr": 35.884583139419554
+        }
+      }
+    ],
+    "n_validation": 200,
+    "tau": 0.46279951930046087,
+    "eta": 4.0,
+    "test_used": false
+  },
+  "tau": 0.46279951930046087,
+  "n_test": 1000,
+  "clean_reference": {
+    "clean_equals_structure32_twophase_clean_test": true,
+    "n_identical": 1000,
+    "n": 1000
+  },
+  "methods": {
+    "clean": {
+      "mean_score": -0.003824986782586677,
+      "score_shift": 0.0,
+      "mean_signed_coordinate_shift": 0.0,
+      "per_bit_shift": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "weakest_bit_shift": 0.0,
+      "weakest_bit_index": 0,
+      "bit_acc": 0.4946875,
+      "TPR": 0.006,
+      "FPR": 0.006,
+      "J": null,
+      "n99": null,
+      "score_quantiles": {
+        "0": -0.8109295044559985,
+        "0.01": -0.3896239550855535,
+        "0.05": -0.258844154261169,
+        "0.25": -0.12036756369343493,
+        "0.5": -0.015659592987503856,
+        "0.75": 0.10548241224023513,
+        "0.95": 0.2907792793877888,
+        "0.99": 0.4369777790828084,
+        "1": 0.6630117339082062
+      },
+      "score_std": 0.17421755047641974,
+      "aggregate": {
+        "n_images": 1000,
+        "num_bits": 32,
+        "rows": [
+          {
+            "images_per_group": 1,
+            "bit_accuracy": 0.4946875,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 1000,
+            "partitions": 1,
+            "discarded_per_partition": 0,
+            "partition_sd_bit_accuracy": 0.0,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 8,
+            "bit_accuracy": 0.4953875,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 125,
+            "partitions": 100,
+            "discarded_per_partition": 0,
+            "partition_sd_bit_accuracy": 0.004534778798353893,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 16,
+            "bit_accuracy": 0.4927469758064516,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 62,
+            "partitions": 100,
+            "discarded_per_partition": 8,
+            "partition_sd_bit_accuracy": 0.006284008912068706,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 32,
+            "bit_accuracy": 0.4917943548387097,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 31,
+            "partitions": 100,
+            "discarded_per_partition": 8,
+            "partition_sd_bit_accuracy": 0.009486545904584654,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 64,
+            "bit_accuracy": 0.4856249999999999,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 15,
+            "partitions": 100,
+            "discarded_per_partition": 40,
+            "partition_sd_bit_accuracy": 0.013246789443316271,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 128,
+            "bit_accuracy": 0.4811607142857142,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 7,
+            "partitions": 100,
+            "discarded_per_partition": 104,
+            "partition_sd_bit_accuracy": 0.02241569381218508,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 256,
+            "bit_accuracy": 0.47979166666666656,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 3,
+            "partitions": 100,
+            "discarded_per_partition": 232,
+            "partition_sd_bit_accuracy": 0.03131313067672694,
+            "partition_sd_full_key_recovery": 0.0
+          }
+        ],
+        "grouping_seed": 20261029,
+        "decode": "mean normalized carrier coordinates within group; >=0 -> +1 else -1",
+        "grouping": "100 fixed random non-overlapping partitions; no repeated image within group; size1 once",
+        "full_key": "all payload bits correct in a group",
+        "uncertainty": "partition SD measures grouping variability, not independent-sample confidence intervals",
+        "all_images_aggregate_bit_accuracy": 0.40625
+      },
+      "latent_score": 0.0030367367826319197,
+      "cycle_score": 7.985251307854923e-05,
+      "bench_b1": {
+        "denoise": {
+          "mean": 1.5660237976074216,
+          "median": 1.5552113647460937,
+          "p95": 1.6367469848632814,
+          "min": 1.495515625,
+          "max": 1.6707421875
+        },
+        "inject": {
+          "mean": 1.721599977463484e-05,
+          "median": 1.732799969613552e-05,
+          "p95": 1.8564799800515175e-05,
+          "min": 1.600000075995922e-05,
+          "max": 1.865600049495697e-05
+        },
+        "decode": {
+          "mean": 0.022557758235931397,
+          "median": 0.02251380729675293,
+          "p95": 0.022745637035369873,
+          "min": 0.022418912887573243,
+          "max": 0.023193216323852538
+        },
+        "postprocess": {
+          "mean": 0.0070556015968322745,
+          "median": 0.0067869601249694825,
+          "p95": 0.008050030541419985,
+          "min": 0.006466464042663574,
+          "max": 0.01100153636932373
+        },
+        "total": {
+          "mean": 1.5956543762207034,
+          "median": 1.5844271850585936,
+          "p95": 1.6662463195800783,
+          "min": 1.5248709716796875,
+          "max": 1.7042923583984375
+        },
+        "images_per_s": 0.6267021323054265,
+        "peak_gib": 3.049093723297119,
+        "peak_reserved_gib": 3.6796875,
+        "static_gib": 2.420095443725586,
+        "overhead": 0.0
+      },
+      "bench_b4": {
+        "denoise": {
+          "mean": 1.751933154296875,
+          "median": 1.747603759765625,
+          "p95": 1.8017104187011719,
+          "min": 1.6816416015625,
+          "max": 1.8419317626953124
+        },
+        "inject": {
+          "mean": 1.9523200206458568e-05,
+          "median": 1.7760000191628932e-05,
+          "p95": 2.90912002325058e-05,
+          "min": 1.5647999942302704e-05,
+          "max": 3.2800000160932544e-05
+        },
+        "decode": {
+          "mean": 0.053596555709838865,
+          "median": 0.05358134460449218,
+          "p95": 0.05366200904846192,
+          "min": 0.05352102279663086,
+          "max": 0.053810207366943356
+        },
+        "postprocess": {
+          "mean": 0.025546932697296142,
+          "median": 0.025126832008361816,
+          "p95": 0.026747662258148196,
+          "min": 0.024646783828735353,
+          "max": 0.0304737606048584
+        },
+        "total": {
+          "mean": 1.8310961791992184,
+          "median": 1.8296963500976562,
+          "p95": 1.8812388427734374,
+          "min": 1.7612012939453126,
+          "max": 1.9204857177734376
+        },
+        "images_per_s": 2.1844838329296796,
+        "peak_gib": 4.835012912750244,
+        "peak_reserved_gib": 7.1015625,
+        "static_gib": 2.420095443725586,
+        "overhead": 0.0
+      }
+    },
+    "inject1": {
+      "mean_score": 0.8987123556439145,
+      "score_shift": 0.9025373424265012,
+      "mean_signed_coordinate_shift": 0.9025373424265012,
+      "per_bit_shift": [
+        0.5970463800944408,
+        1.7217765130405605,
+        0.44983833431539827,
+        1.3382421015514265,
+        0.10616808588232379,
+        1.000250574368256,
+        0.9097689175732375,
+        0.9292843811588245,
+        1.2713061371197691,
+        0.6489554772366464,
+        2.008723065413593,
+        0.862283920305781,
+        0.9180415053628967,
+        -0.2732849576367756,
+        1.6356265693501046,
+        0.23658548881998287,
+        -0.5204436926079216,
+        0.6132136090851418,
+        2.192750677244505,
+        1.3967911931291455,
+        0.7050785077084438,
+        1.2129309991577175,
+        0.40207161823665954,
+        2.5107186356390594,
+        0.31304098111626627,
+        0.4676033186599379,
+        1.0443324056898418,
+        1.6181601774312584,
+        1.5828508023346768,
+        1.1013849625910517,
+        -0.34301161664834945,
+        0.22310988492413888
+      ],
+      "weakest_bit_shift": -0.5204436926079216,
+      "weakest_bit_index": 16,
+      "bit_acc": 0.74375,
+      "TPR": 0.959,
+      "FPR": 0.006,
+      "J": 2.098398318023917,
+      "n99": 1.2290610545558749,
+      "score_quantiles": {
+        "0": 0.1883915902581066,
+        "0.01": 0.35820376777951424,
+        "0.05": 0.4822490607053624,
+        "0.25": 0.7332665966823697,
+        "0.5": 0.8871253964316566,
+        "0.75": 1.0552502881037071,
+        "0.95": 1.3543204571615204,
+        "0.99": 1.5210426845651568,
+        "1": 1.7661312031559646
+      },
+      "score_std": 0.25589018201377295,
+      "aggregate": {
+        "n_images": 1000,
+        "num_bits": 32,
+        "rows": [
+          {
+            "images_per_group": 1,
+            "bit_accuracy": 0.74375,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 1000,
+            "partitions": 1,
+            "discarded_per_partition": 0,
+            "partition_sd_bit_accuracy": 0.0,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 8,
+            "bit_accuracy": 0.8534724999999999,
+            "full_key_recovery_rate": 0.00016,
+            "groups_per_partition": 125,
+            "partitions": 100,
+            "discarded_per_partition": 0,
+            "partition_sd_bit_accuracy": 0.002921449768522476,
+            "partition_sd_full_key_recovery": 0.0011200000000000001
+          },
+          {
+            "images_per_group": 16,
+            "bit_accuracy": 0.8727419354838711,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 62,
+            "partitions": 100,
+            "discarded_per_partition": 8,
+            "partition_sd_bit_accuracy": 0.003323923644174109,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 32,
+            "bit_accuracy": 0.8848588709677417,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 31,
+            "partitions": 100,
+            "discarded_per_partition": 8,
+            "partition_sd_bit_accuracy": 0.0033542352706362735,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 64,
+            "bit_accuracy": 0.8949791666666667,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 15,
+            "partitions": 100,
+            "discarded_per_partition": 40,
+            "partition_sd_bit_accuracy": 0.004157228894748689,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 128,
+            "bit_accuracy": 0.9020982142857141,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 7,
+            "partitions": 100,
+            "discarded_per_partition": 104,
+            "partition_sd_bit_accuracy": 0.0036407885408218225,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 256,
+            "bit_accuracy": 0.9060416666666667,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 3,
+            "partitions": 100,
+            "discarded_per_partition": 232,
+            "partition_sd_bit_accuracy": 0.001458333333333328,
+            "partition_sd_full_key_recovery": 0.0
+          }
+        ],
+        "grouping_seed": 20261029,
+        "decode": "mean normalized carrier coordinates within group; >=0 -> +1 else -1",
+        "grouping": "100 fixed random non-overlapping partitions; no repeated image within group; size1 once",
+        "full_key": "all payload bits correct in a group",
+        "uncertainty": "partition SD measures grouping variability, not independent-sample confidence intervals",
+        "all_images_aggregate_bit_accuracy": 0.90625
+      },
+      "lpips": 0.006339568700524979,
+      "psnr": 40.485165128707884,
+      "latent_score": 0.9647966912695218,
+      "cycle_score": 0.9081854900956422,
+      "png_score": 0.8987123556439145,
+      "relnorm": 0.035440344363451004,
+      "loss_per_step": [
+        0.43583884835243225,
+        1.9385130405426025,
+        1.2662646770477295,
+        1.0804848670959473,
+        1.1275842189788818
+      ],
+      "not_moved": 0,
+      "bench_b1": {
+        "denoise": {
+          "mean": 1.4312735382080077,
+          "median": 1.5047454833984375,
+          "p95": 1.5515361206054687,
+          "min": 0.8940357055664062,
+          "max": 1.5773663330078125
+        },
+        "inject": {
+          "mean": 0.10331491394042969,
+          "median": 0.09714460754394531,
+          "p95": 0.11051944084167489,
+          "min": 0.08765977478027344,
+          "max": 0.22778842163085938
+        },
+        "decode": {
+          "mean": 0.021131618976593016,
+          "median": 0.02113217544555664,
+          "p95": 0.021152377319335936,
+          "min": 0.021080095291137694,
+          "max": 0.02118508720397949
+        },
+        "postprocess": {
+          "mean": 0.006377612805366517,
+          "median": 0.006694288015365601,
+          "p95": 0.006927595186233521,
+          "min": 0.004298143863677979,
+          "max": 0.00700380802154541
+        },
+        "total": {
+          "mean": 1.5620976776123048,
+          "median": 1.6286917114257813,
+          "p95": 1.7072192077636719,
+          "min": 1.0149203491210939,
+          "max": 1.760825439453125
+        },
+        "images_per_s": 0.6401648336924222,
+        "peak_gib": 7.916297912597656,
+        "peak_reserved_gib": 8.796875,
+        "static_gib": 7.287635326385498,
+        "overhead": -0.021030054571013923
+      },
+      "bench_b4": {
+        "denoise": {
+          "mean": 1.7312508850097656,
+          "median": 1.7251187133789063,
+          "p95": 1.7832173828125,
+          "min": 1.681173583984375,
+          "max": 1.849835205078125
+        },
+        "inject": {
+          "mean": 0.18726235351562498,
+          "median": 0.1812747039794922,
+          "p95": 0.18846433410644542,
+          "min": 0.17952943420410156,
+          "max": 0.3083677978515625
+        },
+        "decode": {
+          "mean": 0.05270710067749022,
+          "median": 0.052708271026611325,
+          "p95": 0.05273324871063232,
+          "min": 0.052659809112548826,
+          "max": 0.05276976013183594
+        },
+        "postprocess": {
+          "mean": 0.02543791370391845,
+          "median": 0.025289440155029298,
+          "p95": 0.027249440574645997,
+          "min": 0.024590240478515626,
+          "max": 0.02790243148803711
+        },
+        "total": {
+          "mean": 1.9966582580566405,
+          "median": 1.9846466674804688,
+          "p95": 2.104162512207031,
+          "min": 1.9383399658203124,
+          "max": 2.107732666015625
+        },
+        "images_per_s": 2.00334733490809,
+        "peak_gib": 9.702674865722656,
+        "peak_reserved_gib": 13.279296875,
+        "static_gib": 7.287635326385498,
+        "overhead": 0.09041692115256694
+      }
+    },
+    "inject3": {
+      "mean_score": 0.4467193665737588,
+      "score_shift": 0.4505443533563455,
+      "mean_signed_coordinate_shift": 0.4505443533563455,
+      "per_bit_shift": [
+        0.6596528385032434,
+        0.7064503609752283,
+        0.4138611785028479,
+        0.6180166824330227,
+        0.13317044654174243,
+        0.5050218283868744,
+        0.5150726155412413,
+        0.3439989179139375,
+        0.5457390024605556,
+        0.3417613976116336,
+        0.6173960497734806,
+        0.40307016908877996,
+        0.12663973224448272,
+        -0.14903917715876014,
+        0.9416830789058586,
+        0.24519745532865636,
+        -0.050534299518098125,
+        0.4729813735870412,
+        0.7898403418553062,
+        0.45127123903628674,
+        0.38546181550965414,
+        0.4775840077127796,
+        0.47268831093629704,
+        0.9801346520460211,
+        0.42673004675316406,
+        0.473888692088949,
+        0.5803348455633677,
+        0.891151377789749,
+        0.5088169430340167,
+        0.7739675319358357,
+        -0.057156413394142874,
+        -0.12743373458599672
+      ],
+      "weakest_bit_shift": -0.14903917715876014,
+      "weakest_bit_index": 13,
+      "bit_acc": 0.6388125,
+      "TPR": 0.451,
+      "FPR": 0.006,
+      "J": 1.2801716010138524,
+      "n99": 3.3022727355029664,
+      "score_quantiles": {
+        "0": -0.1925896112807095,
+        "0.01": 0.006258494523353883,
+        "0.05": 0.1670461187430192,
+        "0.25": 0.32756271815742366,
+        "0.5": 0.44427930704841856,
+        "0.75": 0.5675649057848204,
+        "0.95": 0.7312261741142719,
+        "0.99": 0.8691889048981828,
+        "1": 1.099206445273012
+      },
+      "score_std": 0.17772304326861385,
+      "aggregate": {
+        "n_images": 1000,
+        "num_bits": 32,
+        "rows": [
+          {
+            "images_per_group": 1,
+            "bit_accuracy": 0.6388125,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 1000,
+            "partitions": 1,
+            "discarded_per_partition": 0,
+            "partition_sd_bit_accuracy": 0.0,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 8,
+            "bit_accuracy": 0.8026525000000001,
+            "full_key_recovery_rate": 0.00016,
+            "groups_per_partition": 125,
+            "partitions": 100,
+            "discarded_per_partition": 0,
+            "partition_sd_bit_accuracy": 0.004138069447218118,
+            "partition_sd_full_key_recovery": 0.0011200000000000001
+          },
+          {
+            "images_per_group": 16,
+            "bit_accuracy": 0.850413306451613,
+            "full_key_recovery_rate": 0.0006451612903225806,
+            "groups_per_partition": 62,
+            "partitions": 100,
+            "discarded_per_partition": 8,
+            "partition_sd_bit_accuracy": 0.004981807515342915,
+            "partition_sd_full_key_recovery": 0.003160631926171842
+          },
+          {
+            "images_per_group": 32,
+            "bit_accuracy": 0.8777318548387094,
+            "full_key_recovery_rate": 0.001935483870967742,
+            "groups_per_partition": 31,
+            "partitions": 100,
+            "discarded_per_partition": 8,
+            "partition_sd_bit_accuracy": 0.005197733534001017,
+            "partition_sd_full_key_recovery": 0.008916306426506614
+          },
+          {
+            "images_per_group": 64,
+            "bit_accuracy": 0.8868124999999999,
+            "full_key_recovery_rate": 0.0026666666666666666,
+            "groups_per_partition": 15,
+            "partitions": 100,
+            "discarded_per_partition": 40,
+            "partition_sd_bit_accuracy": 0.005590596954311385,
+            "partition_sd_full_key_recovery": 0.013063945294843617
+          },
+          {
+            "images_per_group": 128,
+            "bit_accuracy": 0.8835714285714285,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 7,
+            "partitions": 100,
+            "discarded_per_partition": 104,
+            "partition_sd_bit_accuracy": 0.007326870799617373,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 256,
+            "bit_accuracy": 0.8779166666666666,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 3,
+            "partitions": 100,
+            "discarded_per_partition": 232,
+            "partition_sd_bit_accuracy": 0.010320388397084023,
+            "partition_sd_full_key_recovery": 0.0
+          }
+        ],
+        "grouping_seed": 20261029,
+        "decode": "mean normalized carrier coordinates within group; >=0 -> +1 else -1",
+        "grouping": "100 fixed random non-overlapping partitions; no repeated image within group; size1 once",
+        "full_key": "all payload bits correct in a group",
+        "uncertainty": "partition SD measures grouping variability, not independent-sample confidence intervals",
+        "all_images_aggregate_bit_accuracy": 0.875
+      },
+      "lpips": 0.013145498974248767,
+      "psnr": 37.49094111442566,
+      "latent_score": 0.4698479166332527,
+      "cycle_score": 0.4488747070974523,
+      "png_score": 0.4467193665737588,
+      "relnorm": 0.05274626612663269,
+      "loss_per_step": [
+        0.43583884835243225,
+        1.9385130405426025,
+        1.2662646770477295,
+        1.0804848670959473,
+        1.1275842189788818
+      ],
+      "not_moved": 0,
+      "bench_b1": {
+        "denoise": {
+          "mean": 1.5275334411621095,
+          "median": 1.5191312866210938,
+          "p95": 1.597443701171875,
+          "min": 1.3283265380859375,
+          "max": 1.714080322265625
+        },
+        "inject": {
+          "mean": 0.24308560485839847,
+          "median": 0.2386204299926758,
+          "p95": 0.26170157623291024,
+          "min": 0.2099800262451172,
+          "max": 0.35347494506835936
+        },
+        "decode": {
+          "mean": 0.02116207208633423,
+          "median": 0.02116043186187744,
+          "p95": 0.021222835445404053,
+          "min": 0.021109216690063475,
+          "max": 0.02124812889099121
+        },
+        "postprocess": {
+          "mean": 0.006638971209526061,
+          "median": 0.006769216060638428,
+          "p95": 0.00696223533153534,
+          "min": 0.004362048149108887,
+          "max": 0.006972479820251465
+        },
+        "total": {
+          "mean": 1.7984201110839844,
+          "median": 1.8028853149414061,
+          "p95": 1.893792138671875,
+          "min": 1.5893782958984375,
+          "max": 1.985366943359375
+        },
+        "images_per_s": 0.5560436039592871,
+        "peak_gib": 7.916297912597656,
+        "peak_reserved_gib": 8.796875,
+        "static_gib": 7.287635326385498,
+        "overhead": 0.12707371839729498
+      },
+      "bench_b4": {
+        "denoise": {
+          "mean": 1.7493968139648435,
+          "median": 1.7271921997070314,
+          "p95": 1.8386906372070313,
+          "min": 1.685128662109375,
+          "max": 1.8658470458984375
+        },
+        "inject": {
+          "mean": 0.44758276062011726,
+          "median": 0.44152548217773435,
+          "p95": 0.4526562759399415,
+          "min": 0.43631979370117185,
+          "max": 0.5653863525390626
+        },
+        "decode": {
+          "mean": 0.05263324985504151,
+          "median": 0.05263112068176269,
+          "p95": 0.05268038101196289,
+          "min": 0.05255558395385742,
+          "max": 0.05268761444091797
+        },
+        "postprocess": {
+          "mean": 0.02556823043823242,
+          "median": 0.025403488159179685,
+          "p95": 0.026692138385772706,
+          "min": 0.02470361518859863,
+          "max": 0.02676896095275879
+        },
+        "total": {
+          "mean": 2.2751810424804693,
+          "median": 2.25470458984375,
+          "p95": 2.357705114746094,
+          "min": 2.20569384765625,
+          "max": 2.385472900390625
+        },
+        "images_per_s": 1.7581018500572079,
+        "peak_gib": 9.702674865722656,
+        "peak_reserved_gib": 13.298828125,
+        "static_gib": 7.287635326385498,
+        "overhead": 0.24252405107166997
+      }
+    },
+    "inject5": {
+      "mean_score": 0.4346645163510814,
+      "score_shift": 0.4384895031336681,
+      "mean_signed_coordinate_shift": 0.4384895031336681,
+      "per_bit_shift": [
+        0.7099974069718155,
+        0.5312327016704367,
+        0.40143840740033193,
+        0.7026397996590822,
+        0.2283454591796035,
+        0.4629606921378872,
+        0.5656779591192899,
+        0.30308534191938813,
+        0.429910419284919,
+        0.44321374145079606,
+        0.4617882029939792,
+        0.5718813536262606,
+        0.1919112361516527,
+        -0.14612037967017386,
+        0.8246821879672934,
+        0.35831319553230423,
+        0.004080431844486156,
+        0.5587882155446569,
+        0.6426620690018171,
+        0.3447954468996031,
+        0.45466511154524053,
+        0.47623417034285376,
+        0.5009837204589276,
+        0.7412927799108439,
+        0.46170127360606966,
+        0.49090042495471425,
+        0.48233717315710967,
+        0.8628852862329077,
+        0.4121418554774828,
+        0.6718434324283735,
+        0.08187919172621332,
+        -0.19648420824878848
+      ],
+      "weakest_bit_shift": -0.19648420824878848,
+      "weakest_bit_index": 31,
+      "bit_acc": 0.640375,
+      "TPR": 0.437,
+      "FPR": 0.006,
+      "J": 1.324832750156843,
+      "n99": 3.083381095835837,
+      "score_quantiles": {
+        "0": -0.0951847170945257,
+        "0.01": 0.007545571841765197,
+        "0.05": 0.16389921141017114,
+        "0.25": 0.34038248046636,
+        "0.5": 0.43541435201768763,
+        "0.75": 0.5389052168466151,
+        "0.95": 0.6814135321983485,
+        "0.99": 0.7957028507685754,
+        "1": 0.9864805154502392
+      },
+      "score_std": 0.1567597016195573,
+      "aggregate": {
+        "n_images": 1000,
+        "num_bits": 32,
+        "rows": [
+          {
+            "images_per_group": 1,
+            "bit_accuracy": 0.640375,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 1000,
+            "partitions": 1,
+            "discarded_per_partition": 0,
+            "partition_sd_bit_accuracy": 0.0,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 8,
+            "bit_accuracy": 0.809265,
+            "full_key_recovery_rate": 0.00048,
+            "groups_per_partition": 125,
+            "partitions": 100,
+            "discarded_per_partition": 0,
+            "partition_sd_bit_accuracy": 0.004230369369215882,
+            "partition_sd_full_key_recovery": 0.0018998947339260671
+          },
+          {
+            "images_per_group": 16,
+            "bit_accuracy": 0.8613407258064517,
+            "full_key_recovery_rate": 0.001935483870967742,
+            "groups_per_partition": 62,
+            "partitions": 100,
+            "discarded_per_partition": 8,
+            "partition_sd_bit_accuracy": 0.005128512745676882,
+            "partition_sd_full_key_recovery": 0.006154446460754488
+          },
+          {
+            "images_per_group": 32,
+            "bit_accuracy": 0.8946471774193547,
+            "full_key_recovery_rate": 0.0064516129032258064,
+            "groups_per_partition": 31,
+            "partitions": 100,
+            "discarded_per_partition": 8,
+            "partition_sd_bit_accuracy": 0.004843946678729933,
+            "partition_sd_full_key_recovery": 0.013685937700384792
+          },
+          {
+            "images_per_group": 64,
+            "bit_accuracy": 0.9079791666666668,
+            "full_key_recovery_rate": 0.0033333333333333335,
+            "groups_per_partition": 15,
+            "partitions": 100,
+            "discarded_per_partition": 40,
+            "partition_sd_bit_accuracy": 0.006059993754580551,
+            "partition_sd_full_key_recovery": 0.01452966314513558
+          },
+          {
+            "images_per_group": 128,
+            "bit_accuracy": 0.9127678571428571,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 7,
+            "partitions": 100,
+            "discarded_per_partition": 104,
+            "partition_sd_bit_accuracy": 0.007374048710698552,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 256,
+            "bit_accuracy": 0.9164583333333334,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 3,
+            "partitions": 100,
+            "discarded_per_partition": 232,
+            "partition_sd_bit_accuracy": 0.008459975210102909,
+            "partition_sd_full_key_recovery": 0.0
+          }
+        ],
+        "grouping_seed": 20261029,
+        "decode": "mean normalized carrier coordinates within group; >=0 -> +1 else -1",
+        "grouping": "100 fixed random non-overlapping partitions; no repeated image within group; size1 once",
+        "full_key": "all payload bits correct in a group",
+        "uncertainty": "partition SD measures grouping variability, not independent-sample confidence intervals",
+        "all_images_aggregate_bit_accuracy": 0.90625
+      },
+      "lpips": 0.02033718596282415,
+      "psnr": 35.53057251739502,
+      "latent_score": 0.45677554661040165,
+      "cycle_score": 0.4358344027541321,
+      "png_score": 0.4346645163510814,
+      "relnorm": 0.06443244218826294,
+      "loss_per_step": [
+        0.43583884835243225,
+        1.9385130405426025,
+        1.2662646770477295,
+        1.0804848670959473,
+        1.1275842189788818
+      ],
+      "not_moved": 0,
+      "bench_b1": {
+        "denoise": {
+          "mean": 1.5258829162597656,
+          "median": 1.5003043823242188,
+          "p95": 1.6409556213378906,
+          "min": 1.4916192626953124,
+          "max": 1.6744061279296876
+        },
+        "inject": {
+          "mean": 0.36762258453369145,
+          "median": 0.3686074371337891,
+          "p95": 0.3937277130126953,
+          "min": 0.3425853271484375,
+          "max": 0.40665493774414063
+        },
+        "decode": {
+          "mean": 0.021155244827270513,
+          "median": 0.02114639949798584,
+          "p95": 0.021205386829376224,
+          "min": 0.02111884880065918,
+          "max": 0.021222015380859376
+        },
+        "postprocess": {
+          "mean": 0.0067840976238250725,
+          "median": 0.0066351680755615235,
+          "p95": 0.007526025652885437,
+          "min": 0.006371391773223877,
+          "max": 0.008143936157226563
+        },
+        "total": {
+          "mean": 1.9214448547363283,
+          "median": 1.8989918212890626,
+          "p95": 2.0488118286132813,
+          "min": 1.8666107177734375,
+          "max": 2.083199462890625
+        },
+        "images_per_s": 0.5204416861275083,
+        "peak_gib": 7.916297912597656,
+        "peak_reserved_gib": 8.796875,
+        "static_gib": 7.287635326385498,
+        "overhead": 0.20417358757054727
+      },
+      "bench_b4": {
+        "denoise": {
+          "mean": 1.76500400390625,
+          "median": 1.7428468017578127,
+          "p95": 1.8829685180664062,
+          "min": 1.693664306640625,
+          "max": 1.88431396484375
+        },
+        "inject": {
+          "mean": 0.7022610382080078,
+          "median": 0.7035511474609375,
+          "p95": 0.7053463958740235,
+          "min": 0.6924675903320312,
+          "max": 0.7059869384765625
+        },
+        "decode": {
+          "mean": 0.05269186058044435,
+          "median": 0.05268727874755859,
+          "p95": 0.052756823921203615,
+          "min": 0.05264179229736328,
+          "max": 0.052757247924804684
+        },
+        "postprocess": {
+          "mean": 0.02530416622161865,
+          "median": 0.0251692476272583,
+          "p95": 0.026248152732849122,
+          "min": 0.024533088684082032,
+          "max": 0.02654047966003418
+        },
+        "total": {
+          "mean": 2.5452610351562504,
+          "median": 2.5250543212890624,
+          "p95": 2.6616385986328126,
+          "min": 2.477084716796875,
+          "max": 2.668163818359375
+        },
+        "images_per_s": 1.5715480435013398,
+        "peak_gib": 9.702674865722656,
+        "peak_reserved_gib": 13.298828125,
+        "static_gib": 7.287635326385498,
+        "overhead": 0.3900203954711725
+      }
+    },
+    "twophase": {
+      "mean_score": 0.7713847807512623,
+      "score_shift": 0.775209767533849,
+      "mean_signed_coordinate_shift": 0.775209767533849,
+      "per_bit_shift": [
+        0.719007657543174,
+        0.8148795934050577,
+        0.7412248522657319,
+        1.2425310470428668,
+        0.3992229959004326,
+        0.9923522031149478,
+        1.1560464644460882,
+        1.0396122488943802,
+        0.6833610833873099,
+        0.9304265030869792,
+        0.7099170501504123,
+        0.6869997829392087,
+        0.8404551405537132,
+        0.4124473758202512,
+        0.9994580249274732,
+        0.9230817675910657,
+        0.4835963295932161,
+        0.7130841100319522,
+        0.6816591726877378,
+        0.6182452001676575,
+        0.9895070501769078,
+        0.7117363886763342,
+        0.8189341457110714,
+        1.1429116259049332,
+        0.7036487834815034,
+        0.9480384147211444,
+        0.6174901390601008,
+        0.9855498721978656,
+        0.4970603042605908,
+        0.9005760333520011,
+        0.4464941728479462,
+        0.2571570271431119
+      ],
+      "weakest_bit_shift": 0.2571570271431119,
+      "weakest_bit_index": 31,
+      "bit_acc": 0.79584375,
+      "TPR": 0.962,
+      "FPR": 0.006,
+      "J": 2.3567648012817908,
+      "n99": 0.9743541286146958,
+      "score_quantiles": {
+        "0": 0.1513749185251072,
+        "0.01": 0.3513582973222947,
+        "0.05": 0.49223503794055434,
+        "0.25": 0.6803678192191001,
+        "0.5": 0.7709467723325361,
+        "0.75": 0.8670779487511027,
+        "0.95": 1.0134633514328015,
+        "0.99": 1.1406455437181284,
+        "1": 1.4019839137326926
+      },
+      "score_std": 0.1547120767448583,
+      "aggregate": {
+        "n_images": 1000,
+        "num_bits": 32,
+        "rows": [
+          {
+            "images_per_group": 1,
+            "bit_accuracy": 0.79584375,
+            "full_key_recovery_rate": 0.0,
+            "groups_per_partition": 1000,
+            "partitions": 1,
+            "discarded_per_partition": 0,
+            "partition_sd_bit_accuracy": 0.0,
+            "partition_sd_full_key_recovery": 0.0
+          },
+          {
+            "images_per_group": 8,
+            "bit_accuracy": 0.9689450000000001,
+            "full_key_recovery_rate": 0.34503999999999996,
+            "groups_per_partition": 125,
+            "partitions": 100,
+            "discarded_per_partition": 0,
+            "partition_sd_bit_accuracy": 0.0022179889539851116,
+            "partition_sd_full_key_recovery": 0.042008075414139125
+          },
+          {
+            "images_per_group": 16,
+            "bit_accuracy": 0.9882409274193549,
+            "full_key_recovery_rate": 0.667258064516129,
+            "groups_per_partition": 62,
+            "partitions": 100,
+            "discarded_per_partition": 8,
+            "partition_sd_bit_accuracy": 0.0023251735201352793,
+            "partition_sd_full_key_recovery": 0.05529482986860263
+          },
+          {
+            "images_per_group": 32,
+            "bit_accuracy": 0.9959475806451613,
+            "full_key_recovery_rate": 0.8712903225806453,
+            "groups_per_partition": 31,
+            "partitions": 100,
+            "discarded_per_partition": 8,
+            "partition_sd_bit_accuracy": 0.001568050754463764,
+            "partition_sd_full_key_recovery": 0.049659611387139826
+          },
+          {
+            "images_per_group": 64,
+            "bit_accuracy": 0.9989375000000001,
+            "full_key_recovery_rate": 0.9660000000000002,
+            "groups_per_partition": 15,
+            "partitions": 100,
+            "discarded_per_partition": 40,
+            "partition_sd_bit_accuracy": 0.0014581845162164211,
+            "partition_sd_full_key_recovery": 0.046661904518925636
+          },
+          {
+            "images_per_group": 128,
+            "bit_accuracy": 0.9998660714285714,
+            "full_key_recovery_rate": 0.9957142857142859,
+            "groups_per_partition": 7,
+            "partitions": 100,
+            "discarded_per_partition": 104,
+            "partition_sd_bit_accuracy": 0.0007615500941621393,
+            "partition_sd_full_key_recovery": 0.02436960301318855
+          },
+          {
+            "images_per_group": 256,
+            "bit_accuracy": 1.0,
+            "full_key_recovery_rate": 1.0,
+            "groups_per_partition": 3,
+            "partitions": 100,
+            "discarded_per_partition": 232,
+            "partition_sd_bit_accuracy": 0.0,
+            "partition_sd_full_key_recovery": 0.0
+          }
+        ],
+        "grouping_seed": 20261029,
+        "decode": "mean normalized carrier coordinates within group; >=0 -> +1 else -1",
+        "grouping": "100 fixed random non-overlapping partitions; no repeated image within group; size1 once",
+        "full_key": "all payload bits correct in a group",
+        "uncertainty": "partition SD measures grouping variability, not independent-sample confidence intervals",
+        "all_images_aggregate_bit_accuracy": 1.0
+      },
+      "lpips": 0.36845479357242583,
+      "psnr": 15.772506143569947,
+      "bench_b1": {
+        "denoise": {
+          "mean": 1.5256546874999999,
+          "median": 1.5137337036132812,
+          "p95": 1.5676741394042968,
+          "min": 1.5062293701171876,
+          "max": 1.62676513671875
+        },
+        "inject": {
+          "mean": 1.7505600210279223e-05,
+          "median": 1.7152000218629837e-05,
+          "p95": 1.891359938308597e-05,
+          "min": 1.644800044596195e-05,
+          "max": 2.1983999758958816e-05
+        },
+        "decode": {
+          "mean": 0.022476027297973634,
+          "median": 0.022469887733459475,
+          "p95": 0.02257970027923584,
+          "min": 0.02241084861755371,
+          "max": 0.02261840057373047
+        },
+        "postprocess": {
+          "mean": 0.006749215984344484,
+          "median": 0.006612576007843018,
+          "p95": 0.006936208224296571,
+          "min": 0.006332736015319824,
+          "max": 0.008938048362731934
+        },
+        "total": {
+          "mean": 1.5548974365234376,
+          "median": 1.542822814941406,
+          "p95": 1.5968907897949218,
+          "min": 1.535284423828125,
+          "max": 1.6581661376953125
+        },
+        "images_per_s": 0.6431292357365248,
+        "peak_gib": 3.049093723297119,
+        "peak_reserved_gib": 3.6796875,
+        "static_gib": 2.420095443725586,
+        "overhead": -0.02554246101452018
+      },
+      "bench_b4": {
+        "denoise": {
+          "mean": 1.689985418701172,
+          "median": 1.6892213134765623,
+          "p95": 1.7006624877929686,
+          "min": 1.6800633544921875,
+          "max": 1.70078564453125
+        },
+        "inject": {
+          "mean": 1.896320004016161e-05,
+          "median": 1.8687999807298183e-05,
+          "p95": 2.1667200792580843e-05,
+          "min": 1.708799973130226e-05,
+          "max": 2.2336000576615335e-05
+        },
+        "decode": {
+          "mean": 0.05355449600219727,
+          "median": 0.05355851173400879,
+          "p95": 0.053586347007751466,
+          "min": 0.05349289703369141,
+          "max": 0.05361695861816406
+        },
+        "postprocess": {
+          "mean": 0.0248279616355896,
+          "median": 0.02480454444885254,
+          "p95": 0.025347780227661133,
+          "min": 0.024522079467773437,
+          "max": 0.02544758415222168
+        },
+        "total": {
+          "mean": 1.7683868286132811,
+          "median": 1.7674640502929688,
+          "p95": 1.7789415649414064,
+          "min": 1.7586478271484376,
+          "max": 1.7792252197265626
+        },
+        "images_per_s": 2.261948537095069,
+        "peak_gib": 4.835012912750244,
+        "peak_reserved_gib": 7.1015625,
+        "static_gib": 2.420095443725586,
+        "overhead": -0.03424689063212483
+      }
+    }
+  }
+}

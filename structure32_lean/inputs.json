@@ -1,0 +1,5 @@
+{
+  "source_run": "/var/lib/structure32_student12500/runs/structure32",
+  "k1": "/var/lib/structure32_lean/inputs/k1",
+  "k1_images": "/var/lib/structure32_lean/inputs/baseline_wm_train"
+}
