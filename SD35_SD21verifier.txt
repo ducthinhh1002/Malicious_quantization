@@ -1,0 +1,139 @@
+# Thử nghiệm Two-phase với teacher SD3.5 và carrier/reader SD2.1
+
+## 1. Mục tiêu
+
+Kết quả thực nghiệm hiện tại cho thấy carrier được thiết kế từ MMDiT của SD3.5 khá nhạy với việc thay đổi độ phân giải và VQ tokenization của Janus. Trong khi đó, carrier được thiết kế từ U-Net mid-block của SD2.1 đã chứng minh khả năng truyền watermark qua distillation sang Janus.
+
+Do đó, cần thực hiện một thí nghiệm mới: giữ nguyên SD3.5 làm teacher, nhưng sử dụng đồng bộ carrier và semantic reader của SD2.1.
+
+Vẫn sử dụng phương pháp two-phase train watermark vào weight, không sử dụng phương pháp inference-only.
+
+## 2. Các thành phần sử dụng
+
+| Thành phần | Model/nguồn sử dụng | Trạng thái |
+|---|---|---|
+| Teacher sinh ảnh | SD3.5 Medium | Train MMDiT |
+| Teacher gốc dùng làm tham chiếu bảo toàn chất lượng | SD3.5 Medium | Freeze |
+| VAE của teacher | SD3.5 | Freeze |
+| Text encoders của teacher | SD3.5 | Freeze |
+| VAE của semantic reader | SD2.1 | Freeze |
+| U-Net của semantic reader | SD2.1 gốc | Freeze |
+| Text encoder của semantic reader | SD2.1 | Freeze |
+| PCA basis và 32 hướng carrier | Carrier SD2.1 cũ | Freeze |
+| Key 32 bit | Carrier SD2.1 cũ | Giữ nguyên |
+
+Chỉ cập nhật weight của MMDiT teacher SD3.5. Không cập nhật bất kỳ thành phần nào của SD2.1.
+
+## 3. Carrier
+
+Tái sử dụng nguyên bộ carrier SD2.1 của phiên bản two-phase sạch đã truyền thành công sang Janus, bao gồm:
+
+- PCA basis.
+- 32 hướng PCA đã được lựa chọn.
+- Feature mean.
+- Sigma dùng để chuẩn hóa từng hướng.
+- Key 32 bit và thứ tự các bit.
+
+Không chạy lại PCA, không sử dụng 32 hướng PCA của SD3.5, không tổ hợp hoặc thay đổi các hướng carrier.
+
+Cần phân biệt rõ teacher và semantic reader là hai thành phần độc lập. Trong thí nghiệm này, teacher là SD3.5 nhưng toàn bộ không gian đặc trưng dùng để nhúng và đọc watermark thuộc về SD2.1.
+
+## 4. Quá trình tính watermark loss
+
+Trong phương pháp SD2.1 cũ, teacher và semantic reader có chung không gian latent nên có thể đưa predicted clean latent của teacher trực tiếp vào U-Net của semantic reader.
+
+Trong thí nghiệm mới, SD3.5 và SD2.1 sử dụng hai không gian latent khác nhau. Vì vậy, cần chuyển đổi giữa hai không gian latent thông qua ảnh RGB.
+
+Thực hiện theo luồng:
+
+1. MMDiT teacher SD3.5 dự đoán clean latent.
+2. Sử dụng VAE Decoder của SD3.5 để chuyển latent thành ảnh RGB.
+3. Sử dụng VAE Encoder của SD2.1 để chuyển ảnh RGB thành latent SD2.1.
+4. Đưa latent SD2.1 vào U-Net gốc SD2.1 tại timestep 0, sử dụng prompt conditioning của SD2.1.
+5. Lấy đặc trưng tại mid-block và thực hiện global average pooling để thu được vector 1280 chiều.
+6. Chiếu vector đặc trưng lên 32 hướng carrier SD2.1 và chuẩn hóa như phương pháp cũ.
+7. Tính watermark loss theo key SD2.1 và backpropagation về MMDiT teacher SD3.5.
+
+Các bước trích xuất đặc trưng, global average pooling, chiếu PCA và chuẩn hóa đều đã có trong semantic reader/carrier SD2.1 cũ. Tái sử dụng code có sẵn, không cần thiết kế lại.
+
+Một số lưu ý khi triển khai:
+
+- Sử dụng đúng scaling factor và shift factor tương ứng của từng VAE.
+- Sử dụng posterior mean của VAE Encoder SD2.1 như verifier cũ.
+- Giữ nguyên cách chuẩn hóa ảnh và prompt conditioning của semantic reader SD2.1.
+- Toàn bộ quá trình chuyển đổi latent qua ảnh RGB phải khả vi. Không chuyển sang PIL, NumPy hoặc lưu PNG trong quá trình tính loss.
+- Freeze bằng `requires_grad_(False)` cho các tham số của VAE và semantic reader.
+- Không sử dụng `torch.no_grad()` hoặc `detach()` trên đường truyền gradient từ watermark loss về teacher.
+- Watermark loss phải thực sự truyền được gradient về các tham số đang train của MMDiT SD3.5.
+
+## 5. Giữ nguyên quy trình Two-phase
+
+Sử dụng phiên bản two-phase sạch hiện tại trên SD3.5 làm code nền.
+
+Giữ nguyên:
+
+- Quy trình huấn luyện hai phase.
+- Các loss bảo toàn chất lượng ảnh.
+- Công thức watermark loss và cách tổng hợp tín hiệu trên 32 hướng.
+- Optimizer.
+- Learning rate.
+- Số bước train.
+- Các hyperparameter hiện tại.
+
+Đối với các nhánh watermark loss trên latent trực tiếp và latent sau VAE-cycle, giữ nguyên cách xây dựng latent tương ứng bằng SD3.5.
+
+Tuy nhiên, trước khi trích xuất đặc trưng, tất cả latent SD3.5 đều phải được chuyển sang không gian latent SD2.1 thông qua ảnh RGB như mô tả ở mục 4.
+
+Cụ thể:
+
+- Nhánh trực tiếp: predicted clean latent SD3.5 → VAE Decoder SD3.5 → semantic reader SD2.1 → carrier SD2.1.
+- Nhánh VAE-cycle: predicted clean latent SD3.5 → VAE-cycle SD3.5 như code hiện tại → VAE Decoder SD3.5 → semantic reader SD2.1 → carrier SD2.1.
+
+Semantic reader SD2.1 trong cả hai nhánh đều bao gồm VAE Encoder SD2.1 và U-Net mid-block SD2.1.
+
+Không thiết kế thêm loss mới, không tăng số lượng hyperparameter và không đưa Janus vào quá trình huấn luyện teacher.
+
+Sau khi train xong, SD3.5 sinh ảnh hoàn toàn bằng pipeline inference thông thường của SD3.5. Không cần load SD2.1 trong quá trình sinh ảnh. SD2.1 chỉ được sử dụng khi tính watermark loss trong training và khi thực hiện verification.
+
+## 6. Verifier và metric đánh giá
+
+Sử dụng chung một verifier cho teacher và student:
+
+Ảnh RGB → VAE Encoder SD2.1 → U-Net mid-block SD2.1 → GAP → carrier SD2.1 → giải mã key 32 bit.
+
+**Metric quan trọng nhất là TPR@1%FPR theo kiểm định lý thuyết dựa trên khả năng khôi phục key 32 bit (FKR-based verification).**
+
+Theo kiểm định Binomial(32, 0.5), với giả định các bit khớp key ngẫu nhiên độc lập và cân bằng:
+
+- Khớp ít nhất 23/32 bit: xác suất ngẫu nhiên khoảng 1,003%.
+- Khớp ít nhất 24/32 bit: xác suất ngẫu nhiên khoảng 0,350%.
+
+Do đó, một ảnh hoặc nhóm ảnh được tính là phát hiện watermark thành công nếu khôi phục đúng ít nhất 24/32 bit.
+
+Khôi phục chính xác đủ 32/32 bit chỉ là tiêu chí bổ sung khắt khe hơn, không phải điều kiện để tính TPR@1%FPR.
+
+Tái sử dụng cơ chế aggregation, verification và các metric có sẵn trong code hiện tại. Không cần xây dựng thêm cơ chế đánh giá mới.
+
+## 7. Thứ tự thực nghiệm
+
+### Bước 1: Train teacher SD3.5
+
+Train teacher SD3.5 bằng phương pháp two-phase với carrier và semantic reader SD2.1 như mô tả bên trên.
+
+### Bước 2: Đánh giá teacher
+
+Kiểm tra khả năng phát hiện watermark và chất lượng ảnh bằng quy trình đánh giá hiện tại.
+
+Nếu kết quả tốt, chuyển ngay sang bước distillation.
+
+### Bước 3: Distillation sang Janus
+
+Sinh dataset từ teacher SD3.5 vừa train xong và thực hiện distillation sang Janus-Pro-1B với LoRA rank 4.
+
+Giữ nguyên toàn bộ setting distillation hiện tại, bao gồm số lượng ảnh train, prompt, batch size, learning rate, số bước train và cấu hình LoRA.
+
+Sau khi train xong, sinh ảnh test từ Janus và sử dụng semantic reader cùng carrier SD2.1 để verification.
+
+Lưu dataset, checkpoint, cache và kết quả của thí nghiệm này trong thư mục riêng, tránh sử dụng nhầm dữ liệu hoặc checkpoint của thí nghiệm SD3.5 trước đây.
+
+Trước mắt chỉ tập trung hoàn thành thí nghiệm SD3.5 → Janus rank 4 để xác định phương pháp có truyền được watermark qua distillation hay không. Không cần chạy lại các phương pháp cũ, các student khác hoặc thực hiện thêm các phép thử trung gian.

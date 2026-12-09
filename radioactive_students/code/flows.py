@@ -15,10 +15,11 @@ from common import CODE, DATA, RUNS, RESULTS, STEPS, N_TEST, STUDENTS, MODES, NA
 import verifier as V
 
 PY = sys.executable
-COLUMNS = ['flow', 'student', 'mode', 'bit_acc', 'accept24', 'exact32', 'min_bit_acc', 'FPR24_null', 'FPR24_null_sd35',
-           'TPR_tau', 'FPR_tau_null', 'FPR_tau_null_sd35', 'TPR_null1', 'score', 'null_score', 'n99',
-           'agg32_bit_acc', 'agg32_accept24', 'agg32_FPR24_null', 'lpips_vs_unadapted', 'final_loss_100',
-           'trainable_parameters', 'train_steps', 'train_minutes', 'flow_minutes', 'n', 'n_null', 'tau', 'null', 'images']
+COLUMNS = ['flow', 'student', 'mode', 'bit_acc', 'TPR1pct_ge24', 'exact32', 'min_bit_acc', 'FPR_ge24_null',
+           'FPR_ge24_null_clean_teacher', 'agg8_bit_acc', 'agg8_TPR1pct_ge24', 'agg8_exact32', 'agg8_FPR_ge24_null',
+           'agg32_bit_acc', 'agg32_TPR1pct_ge24', 'agg32_exact32', 'agg32_FPR_ge24_null', 'null_bit_acc',
+           'lpips_vs_unadapted', 'final_loss_100', 'trainable_parameters', 'train_steps', 'train_minutes', 'flow_minutes',
+           'n', 'n_null', 'reader', 'null', 'images']
 
 
 def stage(module, *args):
@@ -43,13 +44,12 @@ def fmt(x, pct=True):
 
 def show(title, m):
     log('=' * 78)
-    log(f'KET QUA {title}')
-    log(f'  bit acc {fmt(m["bit_acc"])} | >=24/32 bit {fmt(m["accept24"])} | du 32 bit {fmt(m["exact32"])} | '
-        f'bit yeu nhat {fmt(m["min_bit_acc"])}')
-    log(f'  FPR >=24/32 tren null {fmt(m["FPR24_null"])} | TPR@tau {fmt(m["TPR_tau"])} (FPR@tau {fmt(m["FPR_tau_null"])}) | '
-        f'TPR@1%FPR null {fmt(m["TPR_null1"])}')
-    log(f'  agg32: bit acc {fmt(m["agg32_bit_acc"])} | >=24/32 {fmt(m["agg32_accept24"])} | '
-        f'LPIPS vs student goc {fmt(m.get("lpips_vs_unadapted"), pct=False)}')
+    log(f'KET QUA {title}   (TPR@1%FPR = >=24/32 bit dung, ly thuyet Binomial(32, 1/2): FPR 0.35%)')
+    log(f'  tung anh : bit acc {fmt(m["bit_acc"])} | TPR@1%FPR {fmt(m["TPR1pct_ge24"])} | du 32 bit {fmt(m["exact32"])} | '
+        f'FPR >=24/32 tren null {fmt(m["FPR_ge24_null"])}')
+    for g in (8, 32):
+        log(f'  gop {g:2d} anh: bit acc {fmt(m.get(f"agg{g}_bit_acc"))} | TPR@1%FPR {fmt(m.get(f"agg{g}_TPR1pct_ge24"))} | '
+            f'du 32 bit {fmt(m.get(f"agg{g}_exact32"))} | FPR >=24/32 tren null {fmt(m.get(f"agg{g}_FPR_ge24_null"))}')
     log('=' * 78)
 
 
@@ -58,7 +58,7 @@ def teacher_row(key, tau):
     stage('verifier.py', 'score', 'clean_sd35', str(DATA / 'test_clean'))
     stage('verifier.py', 'lpips', 'teacher_vs_clean', str(DATA / 'test_wm'), str(DATA / 'test_clean'))
     m = V.metrics(V.coords('teacher_wm'), V.coords('clean_sd35'), key, tau)
-    m.update(flow='teacher_sd35', student='SD3.5-Medium teacher', mode='teacher', tau=tau, null='clean SD3.5 test',
+    m.update(flow='teacher_sd35', student='SD3.5-Medium teacher', mode='teacher', reader=V.reader_kind(), null='clean SD3.5 test',
              images=str(DATA / 'test_wm'), lpips_vs_unadapted=read(RUNS / 'scores/teacher_vs_clean_lpips.json')['lpips'])
     append(m); show('TEACHER SD3.5 (tham chieu)', m)
 
@@ -71,7 +71,7 @@ def unadapted(student, key, tau):
         stage(module, 'cache', student); stage(module, 'generate', student, 'base')
     stage('verifier.py', 'score', f'{student}_base', str(RUNS / student / 'base/images'))
     m = V.metrics(V.coords(f'{student}_base'), V.coords('clean_sd35'), key, tau)
-    m.update(flow=f'{student}_unadapted', student=NAMES[student], mode='unadapted', tau=tau, null='clean SD3.5 test',
+    m.update(flow=f'{student}_unadapted', student=NAMES[student], mode='unadapted', reader=V.reader_kind(), null='clean SD3.5 test',
              images=str(RUNS / student / 'base/images'))
     append(m); show(f'{NAMES[student]} CHUA FINE-TUNE (null cua student)', m)
 
@@ -89,7 +89,7 @@ def flow(index, total, student, mode, key, tau):
     m = V.metrics(V.coords(name), V.coords(f'{student}_base'), key, tau, null2=V.coords('clean_sd35'))
     p = run_dir(student, mode); trained = read(p / 'trained.json')
     train_min = (p / 'trained.json').stat().st_mtime - (p / 'trainable.json').stat().st_mtime
-    m.update(flow=name, student=NAMES[student], mode=mode, tau=tau, null=f'{NAMES[student]} unadapted, same prompts/seeds',
+    m.update(flow=name, student=NAMES[student], mode=mode, reader=V.reader_kind(), null=f'{NAMES[student]} unadapted, same prompts/seeds',
              images=str(images), lpips_vs_unadapted=read(RUNS / 'scores' / f'{name}_lpips.json')['lpips'],
              final_loss_100=trained['final_loss_100'], train_steps=trained['steps'],
              trainable_parameters=read(p / 'trainable.json')['parameters'], train_minutes=round(train_min / 60, 1),

@@ -1,8 +1,12 @@
-"""Structure32 verifier on SD3.5 Medium (reader35, unchanged) + v35 carrier, and the metric set of score35.py.
+"""Structure32 verifier + bit-based metrics.
 
-    image (PNG, LANCZOS to 512 if needed) -> SD3.5 VAE posterior mean -> clean SD3.5 MMDiT, t = 0, prompt-conditioned
-    -> token mean of the image stream after block 12 of 24 -> q = ((f - mean) @ basis) / (sigma + 1e-8)   (32 coords)
-    bit j correct when sign(q_j) == key_j (q >= 0 -> +1);  score = mean_j key_j q_j;  detected when score >= tau.
+Reader, chosen by the dataset (assets/verifier.json {"reader": "sd21" | "sd35"}; absent = sd35, the first dataset):
+    sd21  RGB -> SD2.1 VAE posterior mean -> clean SD2.1 UNet mid-block (t = 0, prompt) -> GAP (reader21.py)
+    sd35  RGB -> SD3.5 VAE posterior mean -> clean SD3.5 MMDiT block 12 token mean (reader35.py)
+Carrier: q = ((f - mean) @ basis) / (sigma + 1e-8), 32 coordinates; bit j correct when (q_j >= 0) == (key_j > 0).
+Detection = theoretical 1% FPR on bits: K ~ Binomial(32, 1/2) without watermark, P(K >= 24) = 0.35% <= 1%, so
+TPR@1%FPR = fraction with >= 24/32 correct bits, per image and after averaging the coordinates of 8 / 32 images.
+No continuous-score threshold is used.
 
 usage:  verifier.py score <label> <image_folder>      -> RUNS/scores/<label>.npz   (cached)
         verifier.py lpips <label> <folder_a> <folder_b>  -> RUNS/scores/<label>_lpips.json
@@ -34,8 +38,16 @@ def carrier(device='cuda'):
     return (lambda f: ((f.float() - mean) @ basis) / (sigmas + 1e-8)), signs
 
 
+BITS_THRESHOLD = 24     # smallest k with P(Binomial(32, 1/2) >= k) <= 1%  (0.35%)
+
+
+def reader_kind():
+    f = DATA / 'assets/verifier.json'
+    return read(f)['reader'] if f.exists() else 'sd35'
+
+
 def key_and_tau():
-    return np.asarray(read(CARRIER / 'key.json')['signs'], dtype=np.float64), read(DATA / 'assets/calibration_target.json')['threshold']
+    return np.asarray(read(CARRIER / 'key.json')['signs'], dtype=np.float64), BITS_THRESHOLD
 
 
 def load_images(folder, ids, size=512):
@@ -57,14 +69,19 @@ def score(label, folder, n=N_TEST):
     if out.exists():
         log(f'score {label}: da co'); return
     policy()
-    from diffusers import AutoencoderKL, SD3Transformer2DModel, StableDiffusion3Pipeline
-    from reader35 import Reader35
-    m = str(MODELS / 'sd35m')
-    net = SD3Transformer2DModel.from_pretrained(m, subfolder='transformer', torch_dtype=torch.float32, local_files_only=True).cuda()
-    vae = AutoencoderKL.from_pretrained(m, subfolder='vae', torch_dtype=torch.float32, local_files_only=True).cuda()
-    pipe = StableDiffusion3Pipeline.from_pretrained(m, transformer=net, vae=vae, torch_dtype=torch.bfloat16, local_files_only=True).to('cuda')
-    pipe.set_progress_bar_config(disable=True)
-    reader = Reader35(pipe, vae, net); coords, _ = carrier()
+    if reader_kind() == 'sd21':
+        from reader21 import Reader21
+        reader = Reader21(MODELS / 'sd21')
+    else:
+        from diffusers import AutoencoderKL, SD3Transformer2DModel, StableDiffusion3Pipeline
+        from reader35 import Reader35
+        m = str(MODELS / 'sd35m')
+        net = SD3Transformer2DModel.from_pretrained(m, subfolder='transformer', torch_dtype=torch.float32, local_files_only=True).cuda()
+        vae = AutoencoderKL.from_pretrained(m, subfolder='vae', torch_dtype=torch.float32, local_files_only=True).cuda()
+        pipe = StableDiffusion3Pipeline.from_pretrained(m, transformer=net, vae=vae, torch_dtype=torch.bfloat16, local_files_only=True).to('cuda')
+        pipe.set_progress_bar_config(disable=True)
+        reader = Reader35(pipe, vae, net)
+    coords, _ = carrier()
     rows = prompts()['test'][:n]; q = []
     for start in range(0, n, 8):
         ids = list(range(start, min(start + 8, n)))
@@ -92,37 +109,31 @@ def lpips(label, a, b, n=N_TEST):
     write(out, {'lpips': float(np.mean(vals)), 'n': n, 'a': str(a), 'b': str(b)})
 
 
-# ---------------------------------------------------------------- metrics (score35.py, + exact32 / min bit / 2nd null)
-def agg32(q, key, seed=20261029 + 32, repeats=100):
-    n = len(q); g = n // 32
+# ---------------------------------------------------------------- metrics (bits only)
+def agg(q, key, size, repeats=100):
+    """Disjoint groups of `size` images (100 random partitions, seed 20261029 + size): mean coordinates, then decode."""
+    n = len(q); g = n // size
     if g == 0:
-        return None, None
-    rng = np.random.default_rng(seed); ba, acc = [], []
+        return None, None, None
+    rng = np.random.default_rng(20261029 + size); ba, acc, ex = [], [], []
     for _ in range(repeats):
-        ids = rng.permutation(n)[:g * 32].reshape(g, 32)
-        correct = np.where(q[ids].mean(1) >= 0, 1, -1) == key
-        ba.append(correct.mean()); acc.append((correct.sum(1) >= 24).mean())
-    return float(np.mean(ba)), float(np.mean(acc))
+        c = np.where(q[rng.permutation(n)[:g * size].reshape(g, size)].mean(1) >= 0, 1, -1) == key
+        ba.append(c.mean()); acc.append((c.sum(1) >= BITS_THRESHOLD).mean()); ex.append(c.all(1).mean())
+    return float(np.mean(ba)), float(np.mean(acc)), float(np.mean(ex))
 
 
-def metrics(wm, null, key, tau, null2=None):
+def metrics(wm, null, key, tau=BITS_THRESHOLD, null2=None):
+    """Bit-based only. TPR@1%FPR = >= 24/32 correct bits; FPR_* = the same rule on the null images."""
     mw, mn = (np.where(wm >= 0, 1, -1) == key), (np.where(null >= 0, 1, -1) == key)
-    sw, sn = (wm * key).mean(1), (null * key).mean(1)
-    half, hit = np.arange(len(sw)) % 2, []
-    for k in (0, 1):
-        thr = np.quantile(sn[np.arange(len(sn)) % 2 != k], .99, method='higher')
-        hit += list(sw[half == k] > thr)
-    d = sw.mean() - sn.mean(); j = d / (sw.std() + sn.std())
-    ba32, acc32 = agg32(wm, key); _, fpr32 = agg32(null, key)
-    r = {'bit_acc': float(mw.mean()), 'accept24': float((mw.sum(1) >= 24).mean()), 'exact32': float((mw.sum(1) == 32).mean()),
-         'min_bit_acc': float(mw.mean(0).min()), 'FPR24_null': float((mn.sum(1) >= 24).mean()),
-         'score': float(sw.mean()), 'null_score': float(sn.mean()),
-         'TPR_tau': float((sw >= tau).mean()), 'FPR_tau_null': float((sn >= tau).mean()),
-         'TPR_null1': float(np.mean(hit)), 'n99': float((Z / j) ** 2) if j > 0 else None,
-         'agg32_bit_acc': ba32, 'agg32_accept24': acc32, 'agg32_FPR24_null': fpr32, 'n': int(len(wm)), 'n_null': int(len(null))}
+    r = {'bit_acc': float(mw.mean()), 'TPR1pct_ge24': float((mw.sum(1) >= BITS_THRESHOLD).mean()),
+         'exact32': float(mw.all(1).mean()), 'min_bit_acc': float(mw.mean(0).min()),
+         'FPR_ge24_null': float((mn.sum(1) >= BITS_THRESHOLD).mean()), 'null_bit_acc': float(mn.mean()),
+         'n': int(len(wm)), 'n_null': int(len(null))}
+    for size in (8, 32):
+        b, a, e = agg(wm, key, size); _, fa, _ = agg(null, key, size)
+        r.update({f'agg{size}_bit_acc': b, f'agg{size}_TPR1pct_ge24': a, f'agg{size}_exact32': e, f'agg{size}_FPR_ge24_null': fa})
     if null2 is not None:
-        m2, s2 = (np.where(null2 >= 0, 1, -1) == key), (null2 * key).mean(1)
-        r.update(FPR24_null_sd35=float((m2.sum(1) >= 24).mean()), FPR_tau_null_sd35=float((s2 >= tau).mean()))
+        r['FPR_ge24_null_clean_teacher'] = float(((np.where(null2 >= 0, 1, -1) == key).sum(1) >= BITS_THRESHOLD).mean())
     return r
 
 

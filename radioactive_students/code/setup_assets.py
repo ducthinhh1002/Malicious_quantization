@@ -13,6 +13,9 @@ SPECS = {
     'sd35m': dict(repo='stabilityai/stable-diffusion-3.5-medium', revision='b940f670f0eda2d07fbb75229e779da1ad11eb80',
                   allow=['model_index.json', 'scheduler/*', 'text_encoder/*', 'text_encoder_2/*', 'text_encoder_3/*',
                          'tokenizer/*', 'tokenizer_2/*', 'tokenizer_3/*', 'transformer/*', 'vae/*']),
+    # SD2.1 reader (datasets with assets/verifier.json reader = sd21); public mirror of stabilityai/stable-diffusion-2-1-base
+    'sd21': dict(repo='Manojb/stable-diffusion-2-1-base', revision='0094d483a120f3f33dafbd187ea4aa60d10de75c',
+                 allow=['model_index.json', 'scheduler/*', 'text_encoder/*', 'tokenizer/*', 'unet/*', 'vae/*', 'feature_extractor/*']),
     'janus_pro_1b': dict(repo='deepseek-ai/Janus-Pro-1B', revision='960ab33191f61342a4c60ae74d8dc356a39fafcb', allow=None),
     'bk_sdm_small': dict(repo='nota-ai/bk-sdm-small', revision='572238db7ed3a10858900803f3fc8cca53e893e0',
                          allow=['model_index.json', 'unet/*', 'vae/*', 'text_encoder/*', 'tokenizer/*', 'scheduler/*',
@@ -91,7 +94,11 @@ def janus_code():
 
 def main():
     dataset()
+    reader = read(DATA / 'assets/verifier.json')['reader'] if (DATA / 'assets/verifier.json').exists() else 'sd35'
+    log(f'reader cua dataset: {reader}')
     for name in SPECS:
+        if (name == 'sd35m' and reader != 'sd35') or (name == 'sd21' and reader != 'sd21'):
+            continue
         model(name)
     janus_code()
     log('TAI XONG TOAN BO DU LIEU VA CHECKPOINT')
