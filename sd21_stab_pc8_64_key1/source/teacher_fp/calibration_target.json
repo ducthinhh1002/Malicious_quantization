@@ -1,0 +1,26 @@
+{
+  "objective": "threshold_cfg_v1",
+  "threshold": 0.4067370295524598,
+  "sigma_clean": 0.1729618763585818,
+  "std_ddof": 0,
+  "n": 5000,
+  "target_fpr": 0.01,
+  "empirical_fpr": 0.01,
+  "false_positives": 50,
+  "threshold_sha256": "41503c33596894694dd6f061c98563e1989fd4446950c17a48fe55848d476f3d",
+  "score_sha256": "6476d0bd15caad1c05703b1e9bfff3478e92b9b28d24ec9c8d19dc5f97e76b47",
+  "carrier_sha256": "18339212cd52c9559b9a1da7af1e50e85943ca8960a998e837741a3b347102e9",
+  "data_source": "teacher_clean_calibration",
+  "cfg_scale": 7.5,
+  "shift_cap": 2.5,
+  "fp_weight": 0.8,
+  "cycle_weight": 0.5,
+  "targets": [
+    {
+      "kappa": 1.0,
+      "target_score": 0.5796989059110416
+    }
+  ],
+  "test_used": false,
+  "validation_used": false
+}

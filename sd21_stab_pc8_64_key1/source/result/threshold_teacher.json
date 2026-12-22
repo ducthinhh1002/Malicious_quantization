@@ -1,0 +1,12 @@
+{
+  "family": "teacher",
+  "source": "teacher_clean_calibration",
+  "threshold": 0.4067370295524598,
+  "n": 5000,
+  "target_fpr": 0.01,
+  "empirical_fpr": 0.01,
+  "comparison": ">= threshold",
+  "score_sha256": "6476d0bd15caad1c05703b1e9bfff3478e92b9b28d24ec9c8d19dc5f97e76b47",
+  "carrier_sha256": "18339212cd52c9559b9a1da7af1e50e85943ca8960a998e837741a3b347102e9",
+  "test_used": false
+}

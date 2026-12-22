@@ -1,0 +1,32 @@
+{
+  "teacher": "refine",
+  "w_branches": [
+    "cycle"
+  ],
+  "test_prompts": "COCO disjoint test (sha256 5cf63b02)",
+  "reader": "frozen SD2.1 Structure32 reader, stability carrier (32 most VAE-cycle-stable PCs in 8..64, key_seed 1) 18339212",
+  "target_T": 0.5796989059110416,
+  "per_image_bit_accuracy": {
+    "clean": 0.5059375166893005,
+    "wm": 0.7775312662124634
+  },
+  "ge24of32": {
+    "clean": 0.0020000000949949026,
+    "wm": 0.7269999980926514
+  },
+  "mean_score": {
+    "clean": 0.006632852368056774,
+    "wm": 0.7280358076095581,
+    "shift": 0.7214030027389526
+  },
+  "tpr_at_frozen_threshold_not_used": 0.986,
+  "quality": {
+    "lpips": 0.3393422119244933,
+    "psnr": 16.37088429069519
+  },
+  "reference_sd21_twophase_with_latent_on_structure32_test": {
+    "tpr_frozen": 0.967,
+    "lpips": 0.3685,
+    "psnr": 15.77
+  }
+}
