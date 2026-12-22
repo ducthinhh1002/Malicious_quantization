@@ -1,0 +1,23 @@
+{
+  "step": 2250,
+  "identity": {
+    "method": "structure32_twophase_sd21_image_only",
+    "w_branches": [
+      "cycle"
+    ],
+    "stage": "k1",
+    "steps": 3000,
+    "lr": 0.0001,
+    "native": false,
+    "target": 0.5796989059110416,
+    "init": "clean SD2.1",
+    "reference": null,
+    "carrier": "18339212cd52c9559b9a1da7af1e50e85943ca8960a998e837741a3b347102e9",
+    "code": "10a3749396e81adad0fe59695b936d5fc9fc75209a7d78368f4ebda24f545989"
+  },
+  "files": {
+    "training_state.pt": "6b56d90689c5e5f480ac77e5e837a06328f6fb835f7d438b3f0ad4082ada5a38",
+    "adapter_model.safetensors": "477ddc2fb5b4bf51681ef6182c3df55fd07bbb3b829794ccaa13921141d1002e",
+    "adapter_config.json": "cefd694d0ef881234454b5da07e99ffe4f92f6f6cadf7e7676e44aded779acb2"
+  }
+}

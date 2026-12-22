@@ -1,0 +1,210 @@
+[2026-12-22 01:12:33] cho go.sh xong
+[2026-12-22 09:57:39] chuan bi data student
+CM ASSETS OK carrier 18339212 tau 0.4067370295524598
+[2026-12-22 09:57:41] Janus LoRA r4
+[2026-12-22 09:57:41] ==== run.sh bat dau (WORK=/var/lib/test/sd21_stab_pc8_64_key1/students_janus, GPU=0, SMOKE=0) ====
+index, name, memory.total [MiB], memory.used [MiB]
+0, NVIDIA H200, 143771 MiB, 23827 MiB
+1, NVIDIA H200, 143771 MiB, 82783 MiB
+[2026-12-22 09:57:41] ==== tai du lieu va checkpoint ====
+[2026-12-22 09:57:42] dataset: da co, bo qua
+[2026-12-22 09:57:42] janus_pro_1b: da co, bo qua
+[2026-12-22 09:57:42] Janus code: da co, bo qua
+[2026-12-22 09:57:42] TAI XONG TOAN BO DU LIEU VA CHECKPOINT
+[2026-12-22 09:57:42] ==== chay 12 luong ====
+[2026-12-22 09:57:42] KE HOACH: 1 luong, 12500 buoc/luong, 1000 anh test
+[2026-12-22 09:57:42]    1. Janus-Pro-1B - r4
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  33%|███▎      | 2/6 [00:00<00:00, 16.68it/s]Loading pipeline components...:  83%|████████▎ | 5/6 [00:00<00:00, 15.32it/s]Loading pipeline components...: 100%|██████████| 6/6 [00:00<00:00, 14.66it/s]
+[2026-12-22 09:57:49] score teacher_wm: 8/1000
+[2026-12-22 09:58:43] score teacher_wm: xong
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  50%|█████     | 3/6 [00:00<00:00, 16.89it/s]Loading pipeline components...:  83%|████████▎ | 5/6 [00:00<00:00, 16.94it/s]Loading pipeline components...: 100%|██████████| 6/6 [00:00<00:00, 14.66it/s]
+[2026-12-22 09:58:51] score clean_sd35: 8/1000
+[2026-12-22 09:59:39] score clean_sd35: xong
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+Loading model from: /opt/envs/s32/lib/python3.12/site-packages/lpips/weights/v0.1/alex.pth
+[2026-12-22 10:00:03] ==============================================================================
+[2026-12-22 10:00:03] KET QUA TEACHER SD3.5 (tham chieu)
+[2026-12-22 10:00:03]   bit acc 77.8% | >=24/32 bit 72.7% | du 32 bit 0.0% | bit yeu nhat 59.7%
+[2026-12-22 10:00:03]   FPR >=24/32 tren null 0.2% | TPR@tau 98.6% (FPR@tau 1.6%) | TPR@1%FPR null 96.8%
+[2026-12-22 10:00:03]   agg8:  bit acc 96.7% | >=24/32 100.0% | du 32 bit 32.5% | FPR >=24/32 null 0.5%
+[2026-12-22 10:00:03]   agg32: bit acc 99.8% | >=24/32 100.0% | du 32 bit 92.4% | LPIPS vs student goc 0.3393
+[2026-12-22 10:00:03] ==============================================================================
+Python version is above 3.10, patching the collections module.
+[2026-12-22 10:00:11] janus tokenize: 8/5000
+[2026-12-22 10:00:30] janus tokenize: 1008/5000
+[2026-12-22 10:00:43] janus tokenize: 2008/5000
+[2026-12-22 10:00:57] janus tokenize: 3008/5000
+[2026-12-22 10:01:10] janus tokenize: 4008/5000
+[2026-12-22 10:01:24] janus tokenize: xong
+Python version is above 3.10, patching the collections module.
+[2026-12-22 10:01:37] janus generate base: 8/1000
+[2026-12-22 10:04:53] janus generate base: 208/1000
+[2026-12-22 10:07:45] janus generate base: 408/1000
+[2026-12-22 10:10:52] janus generate base: 608/1000
+[2026-12-22 10:14:28] janus generate base: 808/1000
+[2026-12-22 10:17:38] janus/base generate: xong
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  33%|███▎      | 2/6 [00:00<00:00, 16.51it/s]Loading pipeline components...:  67%|██████▋   | 4/6 [00:00<00:00, 16.31it/s]Loading pipeline components...: 100%|██████████| 6/6 [00:00<00:00, 14.18it/s]Loading pipeline components...: 100%|██████████| 6/6 [00:00<00:00, 14.70it/s]
+[2026-12-22 10:17:46] score janus_base: 8/1000
+[2026-12-22 10:18:39] score janus_base: xong
+[2026-12-22 10:18:39] ==============================================================================
+[2026-12-22 10:18:39] KET QUA Janus-Pro-1B CHUA FINE-TUNE (null cua student)
+[2026-12-22 10:18:39]   bit acc 50.7% | >=24/32 bit 0.3% | du 32 bit 0.0% | bit yeu nhat 24.6%
+[2026-12-22 10:18:39]   FPR >=24/32 tren null 0.2% | TPR@tau 0.7% (FPR@tau 1.6%) | TPR@1%FPR null 0.4%
+[2026-12-22 10:18:39]   agg8:  bit acc 46.4% | >=24/32 0.0% | du 32 bit 0.0% | FPR >=24/32 null 0.5%
+[2026-12-22 10:18:39]   agg32: bit acc 43.3% | >=24/32 0.0% | du 32 bit 0.0% | LPIPS vs student goc -
+[2026-12-22 10:18:39] ==============================================================================
+[2026-12-22 10:18:39] ##############################################################################
+[2026-12-22 10:18:39] BAT DAU LUONG 1/1: Janus-Pro-1B - r4 (12500 buoc)
+[2026-12-22 10:18:39] ##############################################################################
+Python version is above 3.10, patching the collections module.
+[2026-12-22 10:18:47] janus/r4: 3,784,704 tham so train
+[2026-12-22 10:19:22] janus/r4 train 100/12500  loss(100) 6.8305  0.35s/buoc  con ~73 phut
+[2026-12-22 10:19:56] janus/r4 train 200/12500  loss(100) 6.7269  0.35s/buoc  con ~71 phut
+[2026-12-22 10:20:28] janus/r4 train 300/12500  loss(100) 6.7536  0.34s/buoc  con ~68 phut
+[2026-12-22 10:20:59] janus/r4 train 400/12500  loss(100) 6.6775  0.33s/buoc  con ~67 phut
+[2026-12-22 10:21:28] janus/r4 train 500/12500  loss(100) 6.7002  0.32s/buoc  con ~64 phut
+[2026-12-22 10:21:55] janus/r4 train 600/12500  loss(100) 6.6771  0.31s/buoc  con ~62 phut
+[2026-12-22 10:22:22] janus/r4 train 700/12500  loss(100) 6.6696  0.31s/buoc  con ~60 phut
+[2026-12-22 10:22:52] janus/r4 train 800/12500  loss(100) 6.6899  0.31s/buoc  con ~60 phut
+[2026-12-22 10:23:20] janus/r4 train 900/12500  loss(100) 6.6935  0.30s/buoc  con ~59 phut
+[2026-12-22 10:23:49] janus/r4 train 1000/12500  loss(100) 6.6607  0.30s/buoc  con ~58 phut
+[2026-12-22 10:24:16] janus/r4 train 1100/12500  loss(100) 6.6263  0.30s/buoc  con ~57 phut
+[2026-12-22 10:24:44] janus/r4 train 1200/12500  loss(100) 6.6437  0.30s/buoc  con ~56 phut
+[2026-12-22 10:25:11] janus/r4 train 1300/12500  loss(100) 6.6291  0.30s/buoc  con ~55 phut
+[2026-12-22 10:25:39] janus/r4 train 1400/12500  loss(100) 6.6337  0.29s/buoc  con ~54 phut
+[2026-12-22 10:26:07] janus/r4 train 1500/12500  loss(100) 6.6603  0.29s/buoc  con ~54 phut
+[2026-12-22 10:26:35] janus/r4 train 1600/12500  loss(100) 6.6570  0.29s/buoc  con ~53 phut
+[2026-12-22 10:27:02] janus/r4 train 1700/12500  loss(100) 6.6527  0.29s/buoc  con ~52 phut
+[2026-12-22 10:27:28] janus/r4 train 1800/12500  loss(100) 6.6334  0.29s/buoc  con ~52 phut
+[2026-12-22 10:27:56] janus/r4 train 1900/12500  loss(100) 6.6015  0.29s/buoc  con ~51 phut
+[2026-12-22 10:28:28] janus/r4 train 2000/12500  loss(100) 6.6380  0.29s/buoc  con ~51 phut
+[2026-12-22 10:28:55] janus/r4 train 2100/12500  loss(100) 6.6433  0.29s/buoc  con ~50 phut
+[2026-12-22 10:29:22] janus/r4 train 2200/12500  loss(100) 6.6335  0.29s/buoc  con ~50 phut
+[2026-12-22 10:29:49] janus/r4 train 2300/12500  loss(100) 6.6481  0.29s/buoc  con ~49 phut
+[2026-12-22 10:30:16] janus/r4 train 2400/12500  loss(100) 6.6934  0.29s/buoc  con ~48 phut
+[2026-12-22 10:30:44] janus/r4 train 2500/12500  loss(100) 6.6411  0.29s/buoc  con ~48 phut
+[2026-12-22 10:31:11] janus/r4 train 2600/12500  loss(100) 6.6421  0.29s/buoc  con ~47 phut
+[2026-12-22 10:31:38] janus/r4 train 2700/12500  loss(100) 6.6278  0.29s/buoc  con ~47 phut
+[2026-12-22 10:32:04] janus/r4 train 2800/12500  loss(100) 6.6181  0.28s/buoc  con ~46 phut
+[2026-12-22 10:32:31] janus/r4 train 2900/12500  loss(100) 6.6211  0.28s/buoc  con ~45 phut
+[2026-12-22 10:32:58] janus/r4 train 3000/12500  loss(100) 6.6495  0.28s/buoc  con ~45 phut
+[2026-12-22 10:33:31] janus/r4 train 3100/12500  loss(100) 6.6126  0.29s/buoc  con ~45 phut
+[2026-12-22 10:34:05] janus/r4 train 3200/12500  loss(100) 6.6226  0.29s/buoc  con ~44 phut
+[2026-12-22 10:34:33] janus/r4 train 3300/12500  loss(100) 6.6216  0.29s/buoc  con ~44 phut
+[2026-12-22 10:35:01] janus/r4 train 3400/12500  loss(100) 6.6098  0.29s/buoc  con ~43 phut
+[2026-12-22 10:35:28] janus/r4 train 3500/12500  loss(100) 6.6144  0.29s/buoc  con ~43 phut
+[2026-12-22 10:35:55] janus/r4 train 3600/12500  loss(100) 6.5923  0.29s/buoc  con ~42 phut
+[2026-12-22 10:36:28] janus/r4 train 3700/12500  loss(100) 6.6147  0.29s/buoc  con ~42 phut
+[2026-12-22 10:37:00] janus/r4 train 3800/12500  loss(100) 6.6250  0.29s/buoc  con ~42 phut
+[2026-12-22 10:37:37] janus/r4 train 3900/12500  loss(100) 6.5881  0.29s/buoc  con ~42 phut
+[2026-12-22 10:38:14] janus/r4 train 4000/12500  loss(100) 6.6014  0.29s/buoc  con ~41 phut
+[2026-12-22 10:38:48] janus/r4 train 4100/12500  loss(100) 6.5816  0.29s/buoc  con ~41 phut
+[2026-12-22 10:39:21] janus/r4 train 4200/12500  loss(100) 6.6202  0.29s/buoc  con ~41 phut
+[2026-12-22 10:39:56] janus/r4 train 4300/12500  loss(100) 6.5607  0.30s/buoc  con ~40 phut
+[2026-12-22 10:40:35] janus/r4 train 4400/12500  loss(100) 6.6128  0.30s/buoc  con ~40 phut
+[2026-12-22 10:41:13] janus/r4 train 4500/12500  loss(100) 6.6174  0.30s/buoc  con ~40 phut
+[2026-12-22 10:41:51] janus/r4 train 4600/12500  loss(100) 6.5877  0.30s/buoc  con ~40 phut
+[2026-12-22 10:42:29] janus/r4 train 4700/12500  loss(100) 6.5806  0.30s/buoc  con ~39 phut
+[2026-12-22 10:43:03] janus/r4 train 4800/12500  loss(100) 6.5930  0.30s/buoc  con ~39 phut
+[2026-12-22 10:43:37] janus/r4 train 4900/12500  loss(100) 6.6141  0.30s/buoc  con ~39 phut
+[2026-12-22 10:44:13] janus/r4 train 5000/12500  loss(100) 6.5935  0.31s/buoc  con ~38 phut
+[2026-12-22 10:44:50] janus/r4 train 5100/12500  loss(100) 6.5490  0.31s/buoc  con ~38 phut
+[2026-12-22 10:45:30] janus/r4 train 5200/12500  loss(100) 6.5941  0.31s/buoc  con ~37 phut
+[2026-12-22 10:46:04] janus/r4 train 5300/12500  loss(100) 6.5804  0.31s/buoc  con ~37 phut
+[2026-12-22 10:46:40] janus/r4 train 5400/12500  loss(100) 6.5796  0.31s/buoc  con ~37 phut
+[2026-12-22 10:47:15] janus/r4 train 5500/12500  loss(100) 6.5761  0.31s/buoc  con ~36 phut
+[2026-12-22 10:47:49] janus/r4 train 5600/12500  loss(100) 6.5931  0.31s/buoc  con ~36 phut
+[2026-12-22 10:48:19] janus/r4 train 5700/12500  loss(100) 6.5254  0.31s/buoc  con ~35 phut
+[2026-12-22 10:48:52] janus/r4 train 5800/12500  loss(100) 6.5658  0.31s/buoc  con ~35 phut
+[2026-12-22 10:49:25] janus/r4 train 5900/12500  loss(100) 6.5675  0.31s/buoc  con ~34 phut
+[2026-12-22 10:49:57] janus/r4 train 6000/12500  loss(100) 6.5337  0.31s/buoc  con ~34 phut
+[2026-12-22 10:50:30] janus/r4 train 6100/12500  loss(100) 6.6499  0.31s/buoc  con ~33 phut
+[2026-12-22 10:51:03] janus/r4 train 6200/12500  loss(100) 6.6013  0.31s/buoc  con ~33 phut
+[2026-12-22 10:51:43] janus/r4 train 6300/12500  loss(100) 6.5493  0.31s/buoc  con ~32 phut
+[2026-12-22 10:52:22] janus/r4 train 6400/12500  loss(100) 6.5721  0.31s/buoc  con ~32 phut
+[2026-12-22 10:53:03] janus/r4 train 6500/12500  loss(100) 6.5361  0.32s/buoc  con ~32 phut
+[2026-12-22 10:53:40] janus/r4 train 6600/12500  loss(100) 6.5736  0.32s/buoc  con ~31 phut
+[2026-12-22 10:54:17] janus/r4 train 6700/12500  loss(100) 6.5799  0.32s/buoc  con ~31 phut
+[2026-12-22 10:54:56] janus/r4 train 6800/12500  loss(100) 6.5602  0.32s/buoc  con ~30 phut
+[2026-12-22 10:55:30] janus/r4 train 6900/12500  loss(100) 6.5616  0.32s/buoc  con ~30 phut
+[2026-12-22 10:56:05] janus/r4 train 7000/12500  loss(100) 6.5376  0.32s/buoc  con ~29 phut
+[2026-12-22 10:56:40] janus/r4 train 7100/12500  loss(100) 6.5710  0.32s/buoc  con ~29 phut
+[2026-12-22 10:57:15] janus/r4 train 7200/12500  loss(100) 6.5648  0.32s/buoc  con ~28 phut
+[2026-12-22 10:57:48] janus/r4 train 7300/12500  loss(100) 6.5691  0.32s/buoc  con ~28 phut
+[2026-12-22 10:58:22] janus/r4 train 7400/12500  loss(100) 6.5357  0.32s/buoc  con ~27 phut
+[2026-12-22 10:58:54] janus/r4 train 7500/12500  loss(100) 6.5692  0.32s/buoc  con ~27 phut
+[2026-12-22 10:59:21] janus/r4 train 7600/12500  loss(100) 6.5454  0.32s/buoc  con ~26 phut
+[2026-12-22 10:59:48] janus/r4 train 7700/12500  loss(100) 6.5436  0.32s/buoc  con ~26 phut
+[2026-12-22 11:00:14] janus/r4 train 7800/12500  loss(100) 6.4989  0.32s/buoc  con ~25 phut
+[2026-12-22 11:00:40] janus/r4 train 7900/12500  loss(100) 6.5642  0.32s/buoc  con ~24 phut
+[2026-12-22 11:01:10] janus/r4 train 8000/12500  loss(100) 6.5664  0.32s/buoc  con ~24 phut
+[2026-12-22 11:01:38] janus/r4 train 8100/12500  loss(100) 6.5464  0.32s/buoc  con ~23 phut
+[2026-12-22 11:02:05] janus/r4 train 8200/12500  loss(100) 6.5193  0.32s/buoc  con ~23 phut
+[2026-12-22 11:02:32] janus/r4 train 8300/12500  loss(100) 6.5451  0.32s/buoc  con ~22 phut
+[2026-12-22 11:02:58] janus/r4 train 8400/12500  loss(100) 6.5434  0.32s/buoc  con ~22 phut
+[2026-12-22 11:03:25] janus/r4 train 8500/12500  loss(100) 6.5745  0.32s/buoc  con ~21 phut
+[2026-12-22 11:03:52] janus/r4 train 8600/12500  loss(100) 6.4679  0.31s/buoc  con ~20 phut
+[2026-12-22 11:04:18] janus/r4 train 8700/12500  loss(100) 6.5672  0.31s/buoc  con ~20 phut
+[2026-12-22 11:04:45] janus/r4 train 8800/12500  loss(100) 6.5362  0.31s/buoc  con ~19 phut
+[2026-12-22 11:05:19] janus/r4 train 8900/12500  loss(100) 6.5170  0.31s/buoc  con ~19 phut
+[2026-12-22 11:05:53] janus/r4 train 9000/12500  loss(100) 6.4927  0.31s/buoc  con ~18 phut
+[2026-12-22 11:06:24] janus/r4 train 9100/12500  loss(100) 6.5148  0.31s/buoc  con ~18 phut
+[2026-12-22 11:06:52] janus/r4 train 9200/12500  loss(100) 6.4784  0.31s/buoc  con ~17 phut
+[2026-12-22 11:07:22] janus/r4 train 9300/12500  loss(100) 6.5179  0.31s/buoc  con ~17 phut
+[2026-12-22 11:07:55] janus/r4 train 9400/12500  loss(100) 6.5559  0.31s/buoc  con ~16 phut
+[2026-12-22 11:08:29] janus/r4 train 9500/12500  loss(100) 6.5012  0.31s/buoc  con ~16 phut
+[2026-12-22 11:09:00] janus/r4 train 9600/12500  loss(100) 6.5421  0.31s/buoc  con ~15 phut
+[2026-12-22 11:09:27] janus/r4 train 9700/12500  loss(100) 6.5013  0.31s/buoc  con ~15 phut
+[2026-12-22 11:09:53] janus/r4 train 9800/12500  loss(100) 6.5436  0.31s/buoc  con ~14 phut
+[2026-12-22 11:10:25] janus/r4 train 9900/12500  loss(100) 6.4997  0.31s/buoc  con ~14 phut
+[2026-12-22 11:10:59] janus/r4 train 10000/12500  loss(100) 6.5557  0.31s/buoc  con ~13 phut
+[2026-12-22 11:11:26] janus/r4 train 10100/12500  loss(100) 6.4711  0.31s/buoc  con ~13 phut
+[2026-12-22 11:11:54] janus/r4 train 10200/12500  loss(100) 6.4904  0.31s/buoc  con ~12 phut
+[2026-12-22 11:12:22] janus/r4 train 10300/12500  loss(100) 6.4867  0.31s/buoc  con ~11 phut
+[2026-12-22 11:12:52] janus/r4 train 10400/12500  loss(100) 6.4624  0.31s/buoc  con ~11 phut
+[2026-12-22 11:13:26] janus/r4 train 10500/12500  loss(100) 6.5353  0.31s/buoc  con ~10 phut
+[2026-12-22 11:14:00] janus/r4 train 10600/12500  loss(100) 6.5133  0.31s/buoc  con ~10 phut
+[2026-12-22 11:14:33] janus/r4 train 10700/12500  loss(100) 6.5296  0.31s/buoc  con ~9 phut
+[2026-12-22 11:15:07] janus/r4 train 10800/12500  loss(100) 6.4986  0.31s/buoc  con ~9 phut
+[2026-12-22 11:15:40] janus/r4 train 10900/12500  loss(100) 6.4964  0.31s/buoc  con ~8 phut
+[2026-12-22 11:16:10] janus/r4 train 11000/12500  loss(100) 6.4725  0.31s/buoc  con ~8 phut
+[2026-12-22 11:16:44] janus/r4 train 11100/12500  loss(100) 6.5248  0.31s/buoc  con ~7 phut
+[2026-12-22 11:17:17] janus/r4 train 11200/12500  loss(100) 6.5098  0.31s/buoc  con ~7 phut
+[2026-12-22 11:17:51] janus/r4 train 11300/12500  loss(100) 6.4585  0.31s/buoc  con ~6 phut
+[2026-12-22 11:18:25] janus/r4 train 11400/12500  loss(100) 6.4649  0.31s/buoc  con ~6 phut
+[2026-12-22 11:18:58] janus/r4 train 11500/12500  loss(100) 6.4443  0.31s/buoc  con ~5 phut
+[2026-12-22 11:19:31] janus/r4 train 11600/12500  loss(100) 6.5109  0.31s/buoc  con ~5 phut
+[2026-12-22 11:20:05] janus/r4 train 11700/12500  loss(100) 6.4667  0.31s/buoc  con ~4 phut
+[2026-12-22 11:20:38] janus/r4 train 11800/12500  loss(100) 6.4366  0.31s/buoc  con ~4 phut
+[2026-12-22 11:21:12] janus/r4 train 11900/12500  loss(100) 6.4852  0.31s/buoc  con ~3 phut
+[2026-12-22 11:21:45] janus/r4 train 12000/12500  loss(100) 6.4786  0.31s/buoc  con ~3 phut
+[2026-12-22 11:22:19] janus/r4 train 12100/12500  loss(100) 6.5065  0.32s/buoc  con ~2 phut
+[2026-12-22 11:22:53] janus/r4 train 12200/12500  loss(100) 6.5023  0.32s/buoc  con ~2 phut
+[2026-12-22 11:23:29] janus/r4 train 12300/12500  loss(100) 6.4706  0.32s/buoc  con ~1 phut
+[2026-12-22 11:24:04] janus/r4 train 12400/12500  loss(100) 6.4744  0.32s/buoc  con ~1 phut
+[2026-12-22 11:24:38] janus/r4 train 12500/12500  loss(100) 6.5318  0.32s/buoc  con ~0 phut
+[2026-12-22 11:24:38] janus/r4 train: xong
+Python version is above 3.10, patching the collections module.
+[2026-12-22 11:25:08] janus generate r4: 8/1000
+[2026-12-22 11:31:40] janus generate r4: 208/1000
+[2026-12-22 11:37:48] janus generate r4: 408/1000
+[2026-12-22 11:44:30] janus generate r4: 608/1000
+[2026-12-22 11:51:24] janus generate r4: 808/1000
+[2026-12-22 11:57:56] janus/r4 generate: xong
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  17%|█▋        | 1/6 [00:00<00:00,  8.43it/s]Loading pipeline components...:  83%|████████▎ | 5/6 [00:00<00:00, 16.15it/s]Loading pipeline components...: 100%|██████████| 6/6 [00:00<00:00, 13.78it/s]
+[2026-12-22 11:58:04] score janus_r4: 8/1000
+[2026-12-22 11:58:59] score janus_r4: xong
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+Loading model from: /opt/envs/s32/lib/python3.12/site-packages/lpips/weights/v0.1/alex.pth
+[2026-12-22 11:59:13] ==============================================================================
+[2026-12-22 11:59:13] KET QUA LUONG 1/1: Janus-Pro-1B - r4
+[2026-12-22 11:59:13]   bit acc 55.9% | >=24/32 bit 2.9% | du 32 bit 0.0% | bit yeu nhat 13.9%
+[2026-12-22 11:59:13]   FPR >=24/32 tren null 0.3% | TPR@tau 4.7% (FPR@tau 0.7%) | TPR@1%FPR null 6.0%
+[2026-12-22 11:59:13]   agg8:  bit acc 62.3% | >=24/32 6.8% | du 32 bit 0.0% | FPR >=24/32 null 0.0%
+[2026-12-22 11:59:13]   agg32: bit acc 65.6% | >=24/32 9.1% | du 32 bit 0.0% | LPIPS vs student goc 0.7078
+[2026-12-22 11:59:13] ==============================================================================
+[2026-12-22 11:59:13] Da luu vao /var/lib/test/sd21_stab_pc8_64_key1/students_janus/results/metrics_cm.csv
+[2026-12-22 11:59:13] XONG LUONG 1/1: Janus-Pro-1B - r4. LUONG TIEP THEO: khong con luong nao
+[2026-12-22 11:59:13] HOAN TAT 1 LUONG. Bang metric: /var/lib/test/sd21_stab_pc8_64_key1/students_janus/results/metrics_cm.csv
+[2026-12-22 11:59:13] ==== run.sh xong. Ket qua: /var/lib/test/sd21_stab_pc8_64_key1/students_janus/results/ ====
+[2026-12-22 11:59:14] STUDENTS ALL DONE

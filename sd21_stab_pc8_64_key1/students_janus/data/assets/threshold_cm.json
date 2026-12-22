@@ -1,0 +1,9 @@
+{
+ "threshold": 0.4067370295524598,
+ "comparison": ">=",
+ "target_fpr": 0.01,
+ "n": 5000,
+ "sigma_clean": 0.1729618763585818,
+ "source": "/var/lib/test/sd21_stab_pc8_64_key1/source/teacher_fp/calibration_target.json",
+ "carrier_sha256": "18339212cd52c9559b9a1da7af1e50e85943ca8960a998e837741a3b347102e9"
+}

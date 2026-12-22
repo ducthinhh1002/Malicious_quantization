@@ -1,0 +1,9 @@
+{
+  "carrier_sha256": "18339212cd52c9559b9a1da7af1e50e85943ca8960a998e837741a3b347102e9",
+  "prompt_sha256": "c9593dcf889f3d630ff71c974bb7385964ea8bfe120e260ecaee538527c3d866",
+  "reference_assets_sha256": "dac9dd2faa39611738e693ea9758ec00305cfcd980cbab0d291c76edec24776c",
+  "batch_size": 8,
+  "dtype": "float32",
+  "probe_timestep": 0,
+  "posterior": "mean"
+}

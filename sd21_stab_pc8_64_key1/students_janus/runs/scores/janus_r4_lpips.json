@@ -1,0 +1,6 @@
+{
+  "lpips": 0.7077960494458675,
+  "n": 1000,
+  "a": "/var/lib/test/sd21_stab_pc8_64_key1/students_janus/runs/janus/r4/images",
+  "b": "/var/lib/test/sd21_stab_pc8_64_key1/students_janus/runs/janus/base/images"
+}
